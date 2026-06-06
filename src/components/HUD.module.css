@@ -1,0 +1,104 @@
+.hud {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: rgba(2, 10, 26, 0.95);
+  border: 1px solid rgba(68, 136, 255, 0.25);
+  border-bottom: none;
+  font-family: 'Orbitron', monospace;
+  user-select: none;
+}
+
+.left,
+.center,
+.right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+}
+
+.scoreLabel,
+.livesLabel,
+.waveLabel {
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: rgba(136, 200, 255, 0.45);
+}
+
+.scoreValue {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #00ffcc;
+  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+  letter-spacing: 0.05em;
+  transition: color 0.2s;
+}
+
+.waveValue {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #88ccff;
+  letter-spacing: 0.05em;
+}
+
+.hearts {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 2px;
+}
+
+.heart {
+  transition: all 0.3s ease;
+}
+
+.heartAlive {
+  color: #ff4466;
+  filter: drop-shadow(0 0 4px #ff4466);
+}
+
+.heartDead {
+  color: rgba(100, 100, 120, 0.3);
+}
+
+.diffBadge {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-top: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.topButtons {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.iconBtn {
+  background: rgba(68, 136, 255, 0.1);
+  border: 1px solid rgba(68, 136, 255, 0.2);
+  color: rgba(136, 200, 255, 0.7);
+  border-radius: 4px;
+  width: 26px;
+  height: 26px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.iconBtn:hover {
+  background: rgba(68, 136, 255, 0.25);
+  color: #88ccff;
+}

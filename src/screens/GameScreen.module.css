@@ -1,0 +1,26 @@
+.wrapper {
+  width: 100vw;
+  height: 100vh;
+  background: #010810;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gameContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.canvas {
+  display: block;
+  border: 1px solid rgba(68, 136, 255, 0.25);
+  border-top: none;
+  box-shadow:
+    0 0 40px rgba(68, 136, 255, 0.15),
+    0 0 80px rgba(0, 0, 0, 0.8);
+  image-rendering: pixelated;
+}

@@ -79,13 +79,14 @@ export class GameEngine {
   // ─── Inicjalizacja ─────────────────────────────────────────────────────────
 
   #initStars() {
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 140; i++) {
       this.#stars.push({
         x: Math.random() * CANVAS_WIDTH,
         y: Math.random() * CANVAS_HEIGHT,
-        size: Math.random() * 2 + 0.5,
-        speed: 0.2 + Math.random() * 0.6,
+        size: Math.random() < 0.15 ? 2 : 1, // większość to 1px
+        speed: 0.15 + Math.random() * 0.5,
         brightness: Math.random(),
+        hue: 140 + Math.random() * 30, // phosphor green
       });
     }
   }
@@ -405,22 +406,37 @@ export class GameEngine {
   }
 
   #renderBackground(ctx) {
-    // Gradient tła
-    const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-    grad.addColorStop(0, '#020a1a');
-    grad.addColorStop(1, '#0a1a2e');
-    ctx.fillStyle = grad;
+    // Tło – terminal black-green
+    ctx.fillStyle = '#000507';
     ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-    // Gwiazdy
+    // Subtelna siatka radaru
+    ctx.strokeStyle = 'rgba(0, 255, 157, 0.04)';
+    ctx.lineWidth = 1;
+    const gridW = 40;
+    for (let x = 0; x < CANVAS_WIDTH; x += gridW) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CANVAS_HEIGHT); ctx.stroke();
+    }
+    for (let y = 0; y < CANVAS_HEIGHT; y += gridW) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CANVAS_WIDTH, y); ctx.stroke();
+    }
+
+    // Phosphor gwiazdy (kwadratowe piksele)
     for (const star of this.#stars) {
-      ctx.globalAlpha = star.brightness;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(star.x, star.y, star.size / 2, 0, Math.PI * 2);
-      ctx.fill();
+      const flicker = 0.3 + Math.abs(Math.sin(Date.now() * 0.001 + star.x * 0.02)) * 0.7 * star.brightness;
+      ctx.globalAlpha = flicker;
+      ctx.fillStyle = `hsl(${star.hue}, 100%, 70%)`;
+      ctx.fillRect(Math.round(star.x), Math.round(star.y), star.size, star.size);
     }
     ctx.globalAlpha = 1;
+
+    // Linia horyzontu – glow
+    const gz = ctx.createLinearGradient(0, CANVAS_HEIGHT * 0.7 - 20, 0, CANVAS_HEIGHT * 0.7 + 20);
+    gz.addColorStop(0, 'transparent');
+    gz.addColorStop(0.5, 'rgba(0, 255, 157, 0.06)');
+    gz.addColorStop(1, 'transparent');
+    ctx.fillStyle = gz;
+    ctx.fillRect(0, CANVAS_HEIGHT * 0.7 - 20, CANVAS_WIDTH, 40);
   }
 
   #renderShields(ctx) {
@@ -436,14 +452,23 @@ export class GameEngine {
   }
 
   #renderGroundLine(ctx) {
-    ctx.strokeStyle = 'rgba(68, 136, 255, 0.3)';
+    // Linia ziemi – phosphor green
+    ctx.strokeStyle = 'rgba(0, 255, 157, 0.25)';
     ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
+    ctx.setLineDash([6, 4]);
+    ctx.shadowColor = '#00ff9d';
+    ctx.shadowBlur = 4;
     ctx.beginPath();
     ctx.moveTo(0, CANVAS_HEIGHT - 16);
     ctx.lineTo(CANVAS_WIDTH, CANVAS_HEIGHT - 16);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+
+    // Tekst statusu na dole
+    ctx.fillStyle = 'rgba(0, 255, 157, 0.2)';
+    ctx.font = '9px "Share Tech Mono", monospace';
+    ctx.fillText(`WAVE:${String(this.#wave).padStart(2,'0')}  TARGETS:${this.#enemies.filter(e=>e.active).length}  SYS:ACTIVE`, 8, CANVAS_HEIGHT - 4);
   }
 
   // ─── Gettery stanu ─────────────────────────────────────────────────────────

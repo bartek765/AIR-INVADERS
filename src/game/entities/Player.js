@@ -103,49 +103,61 @@ export class Player {
 
     ctx.save();
 
-    // Silnik – poświata
-    ctx.shadowColor = '#00ccff';
-    ctx.shadowBlur = 15;
+    // Poświata silnika – phosphor green
+    ctx.shadowColor = '#00ff9d';
+    ctx.shadowBlur = 18;
 
-    // Kadłub główny
-    ctx.fillStyle = '#4488ff';
+    // Kadłub główny – phosphor green
+    ctx.fillStyle = '#00cc7a';
     ctx.beginPath();
-    ctx.moveTo(x + w / 2, y);          // Nos
-    ctx.lineTo(x + w - 4, y + h - 10); // Prawe skrzydło
-    ctx.lineTo(x + w, y + h);           // Prawy silnik
-    ctx.lineTo(x + w - 12, y + h - 6); // Prawe wycięcie
-    ctx.lineTo(x + w / 2, y + h - 4);  // Środek tyłu
-    ctx.lineTo(x + 12, y + h - 6);     // Lewe wycięcie
-    ctx.lineTo(x, y + h);              // Lewy silnik
-    ctx.lineTo(x + 4, y + h - 10);     // Lewe skrzydło
+    ctx.moveTo(x + w / 2, y);
+    ctx.lineTo(x + w - 4, y + h - 10);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x + w - 12, y + h - 6);
+    ctx.lineTo(x + w / 2, y + h - 4);
+    ctx.lineTo(x + 12, y + h - 6);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x + 4, y + h - 10);
     ctx.closePath();
     ctx.fill();
 
-    // Kokpit
+    // Ciemniejszy detail kadłuba
+    ctx.fillStyle = '#008855';
+    ctx.fillRect(x + w / 2 - 6, y + 10, 12, h - 20);
+
+    // Kokpit – jaśniejszy zielony
     ctx.shadowBlur = 8;
-    ctx.shadowColor = '#aaddff';
-    ctx.fillStyle = '#aaddff';
+    ctx.shadowColor = '#aaffcc';
+    ctx.fillStyle = '#aaffcc';
     ctx.beginPath();
-    ctx.ellipse(x + w / 2, y + 14, 7, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + w / 2, y + 14, 6, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Akcenty skrzydeł
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#2266cc';
-    ctx.fillRect(x + 6, y + h - 14, 16, 6);
-    ctx.fillRect(x + w - 22, y + h - 14, 16, 6);
+    ctx.fillStyle = '#006644';
+    ctx.fillRect(x + 6, y + h - 14, 16, 5);
+    ctx.fillRect(x + w - 22, y + h - 14, 16, 5);
 
-    // Silniki – płomienie
-    ctx.fillStyle = '#ff8800';
-    ctx.shadowColor = '#ff8800';
-    ctx.shadowBlur = 12;
-    ctx.fillRect(x + 2, y + h, 8, 6 + Math.random() * 4);
-    ctx.fillRect(x + w - 10, y + h, 8, 6 + Math.random() * 4);
+    // Silniki – amber płomienie
+    const flameH = 6 + Math.random() * 5;
+    ctx.fillStyle = '#ffb700';
+    ctx.shadowColor = '#ffb700';
+    ctx.shadowBlur = 14;
+    ctx.fillRect(x + 2, y + h, 8, flameH);
+    ctx.fillRect(x + w - 10, y + h, 8, flameH);
 
-    // Uzbrojenie
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#88ccff';
-    ctx.fillRect(x + w / 2 - 2, y, 4, 10);
+    // Biały rdzeń płomienia
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowBlur = 4;
+    ctx.fillRect(x + 4, y + h, 4, flameH * 0.5);
+    ctx.fillRect(x + w - 8, y + h, 4, flameH * 0.5);
+
+    // Linia działa
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = '#00ff9d';
+    ctx.fillStyle = '#00ff9d';
+    ctx.fillRect(x + w / 2 - 1, y, 3, 10);
 
     ctx.restore();
   }

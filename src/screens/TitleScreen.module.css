@@ -6,10 +6,11 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #020a1a;
-  font-family: 'Orbitron', 'Courier New', monospace;
+  background: var(--bg);
+  font-family: var(--font-mono);
 }
 
+/* ─── Canvas tła ─────────────────────────────────── */
 .bgCanvas {
   position: absolute;
   inset: 0;
@@ -17,148 +18,267 @@
   height: 100%;
 }
 
+/* ─── Noise texture overlay ──────────────────────── */
+.wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 1;
+  animation: noiseShift 0.08s steps(1) infinite;
+}
+
+@keyframes noiseShift {
+  0%  { transform: translate(0, 0); }
+  25% { transform: translate(-1px, 1px); }
+  50% { transform: translate(1px, 0); }
+  75% { transform: translate(0, -1px); }
+}
+
+/* ─── Main content ───────────────────────────────── */
 .content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
   width: 100%;
-  max-width: 900px;
-  padding: 2rem 1rem;
+  max-width: 860px;
+  padding: 1.5rem 1rem;
+  gap: 1.5rem;
 }
 
-/* ── Logo ─────────────────────────────────────── */
+/* ─── Header bar ─────────────────────────────────── */
+.topBar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--dim);
+  padding-bottom: 0.5rem;
+  font-size: 0.85rem; /* Increased for readability */
+  letter-spacing: 0.25em;
+  color: var(--green-dim);
+  font-family: var(--font-mono);
+}
+
+.topBarBlink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ─── Logo ───────────────────────────────────────── */
 .logoWrapper {
   text-align: center;
+  position: relative;
 }
 
-.logoSubtitle {
-  font-size: 0.75rem;
-  letter-spacing: 0.4em;
-  color: #4488ff;
-  margin-bottom: 0.5rem;
-  animation: flicker 3s infinite;
+.logoEyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.85rem; /* Increased */
+  letter-spacing: 0.5em;
+  color: var(--green-dim);
+  margin-bottom: 0.2rem;
+  animation: fadeInDown 0.6s ease both;
 }
 
 .logo {
-  font-size: clamp(2.5rem, 7vw, 5rem);
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  background: linear-gradient(135deg, #ffffff 0%, #88ccff 40%, #4488ff 70%, #00ffcc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-shadow: none;
-  filter: drop-shadow(0 0 30px rgba(68, 136, 255, 0.6));
-  animation: logoGlow 2s ease-in-out infinite alternate;
-  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 10vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.06em;
+  color: var(--green);
+  text-shadow:
+    2px 2px 0 #003d25,
+    4px 4px 0 #002a1a,
+    0 0 20px rgba(0,255,157,0.6),
+    0 0 60px rgba(0,255,157,0.25);
+  animation: logoIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both, logoGlow 3s ease-in-out 1s infinite alternate;
+  position: relative;
 }
 
-.logoTagline {
-  font-size: 0.85rem;
-  letter-spacing: 0.25em;
-  color: rgba(136, 200, 255, 0.7);
-  margin-top: 0.5rem;
+/* Glitch effect */
+.logo::before,
+.logo::after {
+  content: 'AIR INVADERS';
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-display);
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+.logo::before {
+  color: var(--cyan);
+  clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+  animation: glitchShift1 4s steps(1) infinite;
+  opacity: 0.7;
+}
+
+.logo::after {
+  color: var(--red);
+  clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+  animation: glitchShift2 4s steps(1) infinite;
+  opacity: 0.7;
+}
+
+@keyframes glitchShift1 {
+  0%, 90%, 100% { transform: translate(0); opacity: 0; }
+  92%            { transform: translate(-3px, 1px); opacity: 0.7; }
+  94%            { transform: translate(2px); opacity: 0.7; }
+  96%            { transform: translate(-1px); opacity: 0.7; }
+}
+
+@keyframes glitchShift2 {
+  0%, 88%, 100% { transform: translate(0); opacity: 0; }
+  90%            { transform: translate(3px, -1px); opacity: 0.7; }
+  93%            { transform: translate(-2px); opacity: 0.7; }
+  95%            { transform: translate(1px, 1px); opacity: 0.7; }
+}
+
+@keyframes logoIn {
+  from { opacity: 0; transform: scaleY(0.5) skewX(-5deg); }
+  to   { opacity: 1; transform: scaleY(1) skewX(0); }
 }
 
 @keyframes logoGlow {
-  from { filter: drop-shadow(0 0 20px rgba(68, 136, 255, 0.4)); }
-  to   { filter: drop-shadow(0 0 50px rgba(68, 136, 255, 0.9)) drop-shadow(0 0 80px rgba(0, 255, 200, 0.3)); }
+  from { text-shadow: 2px 2px 0 #003d25, 4px 4px 0 #002a1a, 0 0 20px rgba(0,255,157,0.6), 0 0 60px rgba(0,255,157,0.25); }
+  to   { text-shadow: 2px 2px 0 #003d25, 4px 4px 0 #002a1a, 0 0 30px rgba(0,255,157,0.9), 0 0 80px rgba(0,255,157,0.5), 0 0 120px rgba(0,255,157,0.2); }
 }
 
-@keyframes flicker {
-  0%, 95%, 100% { opacity: 1; }
-  96%            { opacity: 0.3; }
-  97%            { opacity: 1; }
-  98%            { opacity: 0.4; }
-  99%            { opacity: 1; }
-}
-
-/* ── Difficulty grid ─────────────────────────── */
-.difficultySection {
-  width: 100%;
-}
-
-.sectionTitle {
-  font-size: 0.75rem;
+.logoSub {
+  font-family: var(--font-mono);
+  font-size: 0.95rem; /* Increased */
   letter-spacing: 0.3em;
-  color: rgba(136, 200, 255, 0.5);
-  text-align: center;
-  margin-bottom: 1rem;
-  font-weight: 400;
+  color: var(--green); /* Brighter */
+  margin-top: 0.5rem;
+  animation: fadeInDown 1s ease 0.3s both;
 }
 
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Divider ────────────────────────────────────── */
+.divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem; /* Increased */
+  color: var(--green); /* Brighter */
+  letter-spacing: 0.3em;
+  animation: fadeInDown 1s ease 0.5s both;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dim), transparent);
+}
+
+/* ─── Difficulty grid ────────────────────────────── */
 .difficultyGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
+  gap: 0.5rem;
+  width: 100%;
+  animation: fadeInDown 1s ease 0.6s both;
 }
 
 .diffCard {
   position: relative;
-  background: rgba(4, 20, 48, 0.8);
-  border: 1px solid rgba(68, 136, 255, 0.2);
-  border-radius: 12px;
-  padding: 1.2rem 0.8rem;
+  background: rgba(0, 15, 8, 0.9);
+  border: 1px solid var(--dim);
+  padding: 1rem 0.75rem;
   cursor: pointer;
   text-align: left;
-  transition: all 0.25s ease;
+  transition: border-color 0.15s, background 0.15s;
   overflow: hidden;
-  font-family: inherit;
-  color: #cce0ff;
+  font-family: var(--font-mono);
+  color: var(--white);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 
 .diffCard:hover {
   border-color: var(--card-color);
-  transform: translateY(-3px);
-  background: rgba(4, 20, 48, 0.95);
+  background: rgba(0, 25, 12, 0.98);
 }
 
 .diffCard.selected {
   border-color: var(--card-color);
-  background: rgba(4, 20, 48, 0.95);
-  box-shadow:
-    0 0 20px rgba(68, 136, 255, 0.15),
-    inset 0 0 20px rgba(0,0,0,0.3);
+  background: rgba(0, 20, 10, 0.98);
 }
 
-.cardGlow {
+/* Corner decoration */
+.diffCard::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 8px; height: 8px;
+  background: var(--card-color);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.diffCard:hover::before,
+.diffCard.selected::before {
+  opacity: 1;
+}
+
+/* Scanline on card */
+.diffCard::after {
+  content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 0%, var(--card-color) 0%, transparent 70%);
-  opacity: 0;
-  transition: opacity 0.3s;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 3px
+  );
   pointer-events: none;
 }
 
-.diffCard:hover .cardGlow,
-.diffCard.selected .cardGlow {
-  opacity: 0.08;
+.cardIndex {
+  font-size: 0.75rem; /* Increased */
+  color: var(--card-color);
+  letter-spacing: 0.2em;
+  opacity: 0.7;
+  margin-bottom: 0.2rem;
 }
 
 .cardLabel {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
   color: var(--card-color);
-  letter-spacing: 0.1em;
-  margin-bottom: 0.4rem;
   text-shadow: 0 0 10px var(--card-color);
+  line-height: 1;
+  margin-bottom: 0.4rem;
 }
 
 .cardDesc {
-  font-size: 0.7rem;
-  color: rgba(136, 200, 255, 0.6);
-  line-height: 1.4;
-  margin-bottom: 0.8rem;
-  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem; /* Increased */
+  color: rgba(255, 255, 255, 0.85); /* Much brighter */
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
 }
 
 .cardStats {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .stat {
@@ -168,116 +288,130 @@
 }
 
 .statLabel {
-  font-size: 0.6rem;
-  color: rgba(136, 200, 255, 0.5);
-  width: 52px;
+  font-size: 0.7rem; /* Increased */
+  color: var(--green); /* Brighter */
+  width: 48px;
   flex-shrink: 0;
   letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .statBar {
   flex: 1;
-  height: 4px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 2px;
-  overflow: hidden;
+  height: 3px;
+  background: rgba(0,255,157,0.1);
+  position: relative;
 }
 
 .statFill {
   height: 100%;
-  border-radius: 2px;
-  transition: width 0.4s ease;
-  box-shadow: 0 0 6px currentColor;
+  background: var(--card-color);
+  box-shadow: 0 0 6px var(--card-color);
+  transition: width 0.3s ease;
 }
 
 .selectedBadge {
   position: absolute;
-  top: 8px;
+  bottom: 8px;
   right: 8px;
-  font-size: 0.55rem;
+  font-size: 0.65rem; /* Increased */
   letter-spacing: 0.1em;
   color: var(--card-color);
-  background: rgba(0,0,0,0.5);
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--card-color);
+  font-family: var(--font-mono);
 }
 
-/* ── Start button ──────────────────────────────── */
+/* ─── Start button ───────────────────────────────── */
 .startBtn {
   position: relative;
   background: transparent;
-  border: 2px solid var(--btn-color);
-  color: var(--btn-color);
-  font-family: 'Orbitron', monospace;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.25em;
-  padding: 0.9rem 3rem;
-  border-radius: 8px;
+  border: none;
   cursor: pointer;
-  overflow: hidden;
-  transition: all 0.2s ease;
-  box-shadow: 0 0 20px rgba(68, 136, 255, 0.2), inset 0 0 20px rgba(0,0,0,0.3);
-  animation: pulse 2s ease-in-out infinite;
+  padding: 0;
+  font-family: var(--font-display);
+  animation: fadeInDown 1s ease 0.9s both;
+  isolation: isolate;
 }
 
-.startBtn::before {
+.startBtnOuter {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.9rem 3rem;
+  border: 1px solid var(--green);
+  color: var(--bg);
+  font-size: 1.8rem;
+  letter-spacing: 0.2em;
+  position: relative;
+  transition: all 0.15s;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.startBtnOuter::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--btn-color);
-  opacity: 0;
-  transition: opacity 0.2s;
+  background: var(--green);
+  z-index: -1;
+  transition: opacity 0.15s;
 }
 
-.startBtn:hover::before { opacity: 0.1; }
-.startBtn:active { transform: scale(0.97); }
-
-.startBtnInner {
-  position: relative;
-  z-index: 1;
+.startBtn:hover .startBtnOuter {
+  box-shadow: 0 0 30px rgba(0,255,157,0.5), 0 0 60px rgba(0,255,157,0.2);
+  transform: translateY(-1px);
 }
 
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(68, 136, 255, 0.2); }
-  50%       { box-shadow: 0 0 40px rgba(68, 136, 255, 0.5), 0 0 60px rgba(0, 255, 200, 0.2); }
+.startBtn:active .startBtnOuter {
+  transform: translateY(1px);
 }
 
-/* ── Controls ────────────────────────────────── */
+.startBtnArrow {
+  display: inline-block;
+  animation: arrowPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes arrowPulse {
+  from { transform: translateX(0); }
+  to   { transform: translateX(4px); }
+}
+
+/* ─── Controls ───────────────────────────────────── */
 .controls {
   display: flex;
   gap: 2rem;
-  font-size: 0.75rem;
-  color: rgba(136, 200, 255, 0.5);
-  letter-spacing: 0.05em;
+  font-size: 0.85rem; /* Increased */
+  color: var(--green); /* Brighter */
+  letter-spacing: 0.1em;
+  font-family: var(--font-mono);
+  animation: fadeInDown 1s ease 1.1s both;
 }
 
 .controlItem {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 kbd {
-  background: rgba(68, 136, 255, 0.15);
-  border: 1px solid rgba(68, 136, 255, 0.3);
-  border-radius: 4px;
-  padding: 1px 6px;
-  font-family: 'Courier New', monospace;
-  font-size: 0.7rem;
-  color: #88ccff;
+  background: rgba(0, 255, 157, 0.15);
+  border: 1px solid var(--green-dim);
+  color: var(--green);
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem; /* Increased */
 }
 
+/* ─── Footer ─────────────────────────────────────── */
 .footer {
-  font-size: 0.65rem;
-  color: rgba(136, 200, 255, 0.25);
-  letter-spacing: 0.1em;
+  font-size: 0.75rem; /* Increased */
+  color: rgba(0,255,157,0.6); /* Brighter */
+  letter-spacing: 0.2em;
+  font-family: var(--font-mono);
+  text-align: center;
+  animation: fadeInDown 1s ease 1.2s both;
 }
 
-/* ── Responsive ──────────────────────────────── */
-@media (max-width: 700px) {
-  .difficultyGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* ─── Responsive ─────────────────────────────────── */
+@media (max-width: 680px) {
+  .difficultyGrid { grid-template-columns: repeat(2, 1fr); }
+  .logo { font-size: 3.5rem; }
 }

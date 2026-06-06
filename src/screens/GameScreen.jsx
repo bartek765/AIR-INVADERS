@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { GameEngine } from '../game/engine/GameEngine.js';
-import { AudioLoader, generateShootSound, generateEnemyExplosionSound, generatePlayerExplosionSound, generateShieldHitSound, generateChiptuneMusic } from '../game/audio/AudioLoader.js';
+import {
+  AudioLoader,
+  generateShootSound,
+  generateEnemyExplosionSound,
+  generatePlayerExplosionSound,
+  generateShieldHitSound,
+  generateChiptuneMusic,
+} from '../game/audio/AudioLoader.js';
 import { CANVAS_WIDTH, CANVAS_HEIGHT, INITIAL_LIVES } from '../game/constants.js';
 import HUD from '../components/HUD.jsx';
 import styles from './GameScreen.module.css';
@@ -13,29 +20,29 @@ export default function GameScreen({ config, onGameOver, onBack }) {
   const [lives, setLives] = useState(INITIAL_LIVES);
   const [wave, setWave] = useState(1);
   const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false); // ref do aktualnego stanu w handlerach
 
+  // Inicjalizacja przy montowaniu
   useEffect(() => {
     let mounted = true;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // Inicjalizacja AudioLoader
+    // AudioLoader
     const audio = new AudioLoader();
     audioRef.current = audio;
 
-    // Rejestracja dźwięków
     const loadSounds = async () => {
       await Promise.all([
-        audio.register('shoot', generateShootSound),
-        audio.register('enemyExplode', generateEnemyExplosionSound),
+        audio.register('shoot',         generateShootSound),
+        audio.register('enemyExplode',  generateEnemyExplosionSound),
         audio.register('playerExplode', generatePlayerExplosionSound),
-        audio.register('shieldHit', generateShieldHitSound),
-        audio.register('music', generateChiptuneMusic),
+        audio.register('shieldHit',     generateShieldHitSound),
+        audio.register('music',         generateChiptuneMusic),
       ]);
-
       if (!mounted) return;
 
-      // Inicjalizacja silnika
+      // Silnik gry
       const engine = new GameEngine(
         canvas,
         config,
@@ -54,42 +61,63 @@ export default function GameScreen({ config, onGameOver, onBack }) {
       engine.start();
     };
 
-    // Obsługa klawisza M – wyciszenie
-    const handleKeyM = (e) => {
-      if (e.code === 'KeyM') {
-        const newMuted = !audioRef.current?.enabled;
-        if (audioRef.current) audioRef.current.enabled = !newMuted;
-        setMuted(newMuted);
-      }
-      if (e.code === 'Escape') onBack?.();
-    };
-    window.addEventListener('keydown', handleKeyM);
-
     loadSounds();
 
     return () => {
       mounted = false;
       engineRef.current?.stop();
-      window.removeEventListener('keydown', handleKeyM);
+      audioRef.current?.stopMusic();
     };
   }, [config]);
 
-  // Synchronizacja wave ze stanem silnika
+  // Obsługa klawiatury
+  useEffect(() => {
+    const handleKey = (e) => {
+      // M – toggle mute
+      if (e.code === 'KeyM') {
+        const nowMuted = !mutedRef.current;
+        mutedRef.current = nowMuted;
+        setMuted(nowMuted);
+        if (audioRef.current) {
+          audioRef.current.enabled = !nowMuted;
+          if (nowMuted) {
+            audioRef.current.stopMusic();
+          } else {
+            audioRef.current.resume();
+            audioRef.current.playMusic('music');
+          }
+        }
+      }
+      // Escape – powrót do menu
+      if (e.code === 'Escape') onBack?.();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onBack]);
+
+  // Synchronizacja numeru fali
   useEffect(() => {
     const interval = setInterval(() => {
-      if (engineRef.current) {
-        setWave(engineRef.current.wave);
-      }
+      if (engineRef.current) setWave(engineRef.current.wave);
     }, 500);
     return () => clearInterval(interval);
   }, []);
 
-  const toggleMute = () => {
+  // Toggle dźwięku przyciskiem HUD
+  const toggleMute = useCallback(() => {
+    const nowMuted = !mutedRef.current;
+    mutedRef.current = nowMuted;
+    setMuted(nowMuted);
     if (audioRef.current) {
-      audioRef.current.enabled = muted;
-      setMuted(!muted);
+      audioRef.current.enabled = !nowMuted;
+      if (nowMuted) {
+        audioRef.current.stopMusic();
+      } else {
+        audioRef.current.resume();
+        audioRef.current.playMusic('music');
+      }
     }
-  };
+  }, []);
 
   return (
     <div className={styles.wrapper}>

@@ -13,69 +13,59 @@ export default function GameOverScreen({ result, onRestart, onMenu }) {
     canvas.height = canvas.offsetHeight;
     const ctx = canvas.getContext('2d');
 
-    const particles = [];
-    const colors = victory
-      ? ['#00ff88', '#44ffcc', '#88ffff', '#ffffff', '#ffff00']
-      : ['#ff4400', '#ff8800', '#ffaa00', '#ff0044', '#ffffff'];
-
-    // Spawn confetti / debris
-    for (let i = 0; i < (victory ? 80 : 50); i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        vx: (Math.random() - 0.5) * 3,
-        vy: 1 + Math.random() * 3,
-        size: 3 + Math.random() * 6,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.2,
-        alpha: 1,
-      });
-    }
+    const color = victory ? '#00ff9d' : '#ff2a2a';
+    const particles = Array.from({ length: victory ? 60 : 40 }, () => ({
+      x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+      y: canvas.height / 2 + (Math.random() - 0.5) * 100,
+      vx: (Math.random() - 0.5) * (victory ? 3 : 4),
+      vy: -(Math.random() * (victory ? 3 : 2) + 0.5),
+      size: victory ? 2 + Math.random() * 3 : 1 + Math.random() * 4,
+      alpha: 1,
+      decay: 0.012 + Math.random() * 0.015,
+      gravity: victory ? 0.04 : 0.08,
+      color,
+    }));
 
     const stars = Array.from({ length: 80 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 1.5,
+      r: Math.random() * 1,
       b: Math.random(),
     }));
 
     let frame = 0;
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      grad.addColorStop(0, '#020a1a');
-      grad.addColorStop(1, '#0a1a2e');
-      ctx.fillStyle = grad;
+      ctx.fillStyle = '#000507';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      frame++;
-      for (const s of stars) {
-        ctx.globalAlpha = s.b * 0.6;
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+      // Grid
+      ctx.strokeStyle = `rgba(${victory ? '0,255,157' : '255,42,42'}, 0.03)`;
+      ctx.lineWidth = 1;
+      for (let c = 0; c <= 16; c++) {
+        ctx.beginPath(); ctx.moveTo((canvas.width/16)*c, 0); ctx.lineTo((canvas.width/16)*c, canvas.height); ctx.stroke();
+      }
+      for (let r = 0; r <= 10; r++) {
+        ctx.beginPath(); ctx.moveTo(0, (canvas.height/10)*r); ctx.lineTo(canvas.width, (canvas.height/10)*r); ctx.stroke();
       }
 
+      frame++;
+      // Stars
+      for (const s of stars) {
+        ctx.globalAlpha = s.b * 0.5;
+        ctx.fillStyle = victory ? '#00ff9d' : '#ff6644';
+        ctx.fillRect(s.x, s.y, s.r, s.r);
+      }
+
+      // Particles
       for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.angle += p.spin;
-        p.vy += 0.05;
-        if (p.y > canvas.height + 10) {
-          p.y = -10;
-          p.x = Math.random() * canvas.width;
-        }
+        if (p.alpha <= 0) continue;
+        p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.alpha -= p.decay;
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
         ctx.shadowColor = p.color;
-        ctx.shadowBlur = 4;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size / 2);
-        ctx.restore();
+        ctx.shadowBlur = 6;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
       }
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
@@ -88,40 +78,46 @@ export default function GameOverScreen({ result, onRestart, onMenu }) {
 
   return (
     <div className={styles.wrapper}>
-      <canvas ref={canvasRef} className={styles.bgCanvas} />
-      <div className={styles.content}>
+      <canvas ref={canvasRef} style={{ position:'absolute',inset:0,width:'100%',height:'100%' }} />
+      <div style={{ position:'relative', zIndex:2, display:'flex', flexDirection:'column', alignItems:'center', gap:'1.5rem' }}>
+
         <div className={`${styles.mainTitle} ${victory ? styles.victory : styles.defeat}`}>
-          {victory ? '🏆 ZWYCIĘSTWO!' : '💥 GAME OVER'}
+          {victory ? 'MISSION\nCOMPLETE' : 'GAME\nOVER'}
+        </div>
+        <div className={victory ? styles.victoryLabel : styles.defeatLabel}>
+          {victory ? '// ALL TARGETS ELIMINATED //' : '// AIRCRAFT LOST //'}
         </div>
 
         <div className={styles.statsPanel}>
+          <div className={styles.panelTitle}>── MISSION REPORT ──────────────</div>
           <div className={styles.statRow}>
-            <span className={styles.statKey}>WYNIK</span>
-            <span className={styles.statValue} style={{ color: '#00ffcc' }}>{score?.toLocaleString()}</span>
+            <span className={styles.statKey}>SCORE</span>
+            <span className={`${styles.statValue} ${styles.statValueHighlight}`}>{score?.toLocaleString()}</span>
           </div>
           <div className={styles.statRow}>
-            <span className={styles.statKey}>FALA</span>
+            <span className={styles.statKey}>WAVE</span>
             <span className={styles.statValue}>{wave}</span>
           </div>
           <div className={styles.statRow}>
-            <span className={styles.statKey}>TRUDNOŚĆ</span>
-            <span className={styles.statValue}>{difficulty}</span>
+            <span className={styles.statKey}>DIFFICULTY</span>
+            <span className={styles.statValue}>{difficulty?.toUpperCase()}</span>
           </div>
         </div>
 
         {victory && (
           <div className={styles.victoryMsg}>
-            Wszystkie wrogie samoloty zniszczone!<br />
-            Niebo jest bezpieczne.
+            &gt; HOSTILE FLEET NEUTRALIZED<br />
+            &gt; AIRSPACE SECURED<br />
+            &gt; RETURNING TO BASE...
           </div>
         )}
 
         <div className={styles.buttons}>
           <button id="restart-btn" className={styles.primaryBtn} onClick={onRestart}>
-            ↺ ZAGRAJ PONOWNIE
+            ↺ RETRY MISSION
           </button>
           <button id="menu-btn" className={styles.secondaryBtn} onClick={onMenu}>
-            ⌂ MENU GŁÓWNE
+            ⌂ MAIN MENU
           </button>
         </div>
       </div>

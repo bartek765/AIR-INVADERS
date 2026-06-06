@@ -1,7 +1,7 @@
 .wrapper {
   width: 100vw;
   height: 100vh;
-  background: #010810;
+  background: #000507;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,15 +12,35 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
+  position: relative;
 }
+
+/* Pionowe linie akcentowe */
+.gameContainer::before,
+.gameContainer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0, 255, 157, 0.15) 20%,
+    rgba(0, 255, 157, 0.15) 80%,
+    transparent
+  );
+}
+
+.gameContainer::before { left: -12px; }
+.gameContainer::after  { right: -12px; }
 
 .canvas {
   display: block;
-  border: 1px solid rgba(68, 136, 255, 0.25);
+  border: 1px solid rgba(0, 255, 157, 0.15);
   border-top: none;
   box-shadow:
-    0 0 40px rgba(68, 136, 255, 0.15),
-    0 0 80px rgba(0, 0, 0, 0.8);
+    0 0 60px rgba(0, 0, 0, 0.9),
+    0 0 20px rgba(0, 255, 157, 0.05);
   image-rendering: pixelated;
 }

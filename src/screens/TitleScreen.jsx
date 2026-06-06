@@ -4,76 +4,84 @@ import styles from './TitleScreen.module.css';
 
 const DIFFICULTIES = Object.entries(DIFFICULTY_CONFIG);
 
-// Prosta animacja ASCII samolotów w tle
-const NUM_PLANES = 8;
-
 export default function TitleScreen({ onStart }) {
   const [selected, setSelected] = useState('normal');
-  const [hoveredKey, setHoveredKey] = useState(null);
   const canvasRef = useRef(null);
-  const planesRef = useRef([]);
   const animRef = useRef(null);
 
-  // Animacja tła z latającymi samolotami
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
+    const ctx = canvas.getContext('2d');
 
-    // Inicjalizacja samolotów
-    planesRef.current = Array.from({ length: NUM_PLANES }, (_, i) => ({
+    // Gwiazdy z efektem phosphor (zielonkawe)
+    const stars = Array.from({ length: 180 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      speed: 0.4 + Math.random() * 0.8,
-      size: 0.4 + Math.random() * 0.6,
-      opacity: 0.05 + Math.random() * 0.12,
-      type: Math.floor(Math.random() * 3),
+      r: Math.random() * 1.2 + 0.2,
+      speed: 0.1 + Math.random() * 0.3,
+      brightness: Math.random(),
+      hue: 140 + Math.random() * 40, // zielonkawy odcień
     }));
 
-    // Gwiazdy
-    const stars = Array.from({ length: 100 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 1.5 + 0.3,
-      b: Math.random(),
-    }));
+    // Linie siatki (radar/grid look)
+    const gridCols = 20;
+    const gridRows = 12;
 
     let frame = 0;
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Tło
-      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      grad.addColorStop(0, '#020a1a');
-      grad.addColorStop(1, '#0a1a2e');
-      ctx.fillStyle = grad;
+      ctx.fillStyle = '#000507';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Siatka w tle
+      ctx.strokeStyle = 'rgba(0, 255, 157, 0.04)';
+      ctx.lineWidth = 1;
+      for (let c = 0; c <= gridCols; c++) {
+        const x = (canvas.width / gridCols) * c;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let r = 0; r <= gridRows; r++) {
+        const y = (canvas.height / gridRows) * r;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // Linia horyzontu – glow
+      const horizY = canvas.height * 0.72;
+      const grad = ctx.createLinearGradient(0, horizY - 30, 0, horizY + 30);
+      grad.addColorStop(0, 'transparent');
+      grad.addColorStop(0.5, 'rgba(0, 255, 157, 0.08)');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, horizY - 30, canvas.width, 60);
+      ctx.strokeStyle = 'rgba(0, 255, 157, 0.15)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, horizY);
+      ctx.lineTo(canvas.width, horizY);
+      ctx.stroke();
 
       // Gwiazdy
       frame++;
       for (const s of stars) {
-        ctx.globalAlpha = s.b * (0.4 + Math.sin(frame * 0.02 + s.x) * 0.3);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // Samoloty-duchy w tle
-      for (const p of planesRef.current) {
-        p.x += p.speed;
-        if (p.x > canvas.width + 60) {
-          p.x = -60;
-          p.y = Math.random() * canvas.height;
-        }
-        ctx.globalAlpha = p.opacity;
-        ctx.fillStyle = '#4488ff';
-        ctx.shadowColor = '#4488ff';
-        ctx.shadowBlur = 6;
-        drawPlaneShape(ctx, p.x, p.y, p.size * 40, p.size * 30);
+        s.y += s.speed;
+        if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+        const flicker = 0.4 + Math.sin(frame * 0.05 + s.x * 0.01) * 0.4 * s.brightness;
+        ctx.globalAlpha = flicker;
+        ctx.fillStyle = `hsl(${s.hue}, 100%, 70%)`;
+        ctx.shadowColor = `hsl(${s.hue}, 100%, 70%)`;
+        ctx.shadowBlur = 4;
+        ctx.fillRect(s.x, s.y, s.r, s.r);
       }
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
@@ -81,112 +89,92 @@ export default function TitleScreen({ onStart }) {
       animRef.current = requestAnimationFrame(animate);
     };
     animRef.current = requestAnimationFrame(animate);
-
     return () => cancelAnimationFrame(animRef.current);
   }, []);
-
-  function drawPlaneShape(ctx, x, y, w, h) {
-    ctx.beginPath();
-    ctx.moveTo(x + w / 2, y);
-    ctx.lineTo(x + w, y + h);
-    ctx.lineTo(x + w / 2 + 8, y + h - 4);
-    ctx.lineTo(x + w / 2, y + h - 8);
-    ctx.lineTo(x + w / 2 - 8, y + h - 4);
-    ctx.lineTo(x, y + h);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  const handleStart = () => {
-    onStart(DIFFICULTY_CONFIG[selected]);
-  };
 
   return (
     <div className={styles.wrapper}>
       <canvas ref={canvasRef} className={styles.bgCanvas} />
 
       <div className={styles.content}>
+        {/* Top bar */}
+        <div className={styles.topBar}>
+          <span>SYS://AIR-INVADERS-v2.0</span>
+          <span className={styles.topBarBlink}>█ READY</span>
+          <span>MEM:OK &nbsp; GPU:ACTIVE</span>
+        </div>
+
         {/* Logo */}
         <div className={styles.logoWrapper}>
-          <div className={styles.logoSubtitle}>★ UWAGA NAJEŹDŹCY ★</div>
+          <div className={styles.logoEyebrow}>★ INTERCEPT &amp; DESTROY ★</div>
           <h1 className={styles.logo}>AIR INVADERS</h1>
-          <div className={styles.logoTagline}>Obroń niebo. Zniszcz wszystkich.</div>
+          <div className={styles.logoSub}>AERIAL COMBAT SIMULATION // VERSION 2.0</div>
         </div>
 
-        {/* Wybór trudności */}
-        <div className={styles.difficultySection}>
-          <h2 className={styles.sectionTitle}>— WYBIERZ POZIOM TRUDNOŚCI —</h2>
-          <div className={styles.difficultyGrid}>
-            {DIFFICULTIES.map(([key, cfg]) => (
-              <button
-                key={key}
-                id={`difficulty-${key}`}
-                className={`${styles.diffCard} ${selected === key ? styles.selected : ''}`}
-                style={{
-                  '--card-color': cfg.color,
-                }}
-                onClick={() => setSelected(key)}
-                onMouseEnter={() => setHoveredKey(key)}
-                onMouseLeave={() => setHoveredKey(null)}
-              >
-                <div className={styles.cardGlow} />
-                <div className={styles.cardLabel}>{cfg.label}</div>
-                <div className={styles.cardDesc}>{cfg.description}</div>
-                <div className={styles.cardStats}>
-                  <div className={styles.stat}>
-                    <span className={styles.statLabel}>Gracz</span>
-                    <div className={styles.statBar}>
-                      <div
-                        className={styles.statFill}
-                        style={{ width: `${(cfg.playerSpeed / 8) * 100}%`, background: cfg.color }}
-                      />
-                    </div>
-                  </div>
-                  <div className={styles.stat}>
-                    <span className={styles.statLabel}>Wrogowie</span>
-                    <div className={styles.statBar}>
-                      <div
-                        className={styles.statFill}
-                        style={{ width: `${(cfg.enemySpeed / 2.5) * 100}%`, background: cfg.color }}
-                      />
-                    </div>
-                  </div>
-                  <div className={styles.stat}>
-                    <span className={styles.statLabel}>Pociski</span>
-                    <div className={styles.statBar}>
-                      <div
-                        className={styles.statFill}
-                        style={{ width: `${(cfg.maxEnemyBullets / 5) * 100}%`, background: cfg.color }}
-                      />
-                    </div>
+        {/* Divider */}
+        <div className={styles.divider}>SELECT DIFFICULTY</div>
+
+        {/* Difficulty cards */}
+        <div className={styles.difficultyGrid}>
+          {DIFFICULTIES.map(([key, cfg], i) => (
+            <button
+              key={key}
+              id={`difficulty-${key}`}
+              className={`${styles.diffCard} ${selected === key ? styles.selected : ''}`}
+              style={{ '--card-color': cfg.color }}
+              onClick={() => setSelected(key)}
+            >
+              <div className={styles.cardIndex}>[0{i + 1}]</div>
+              <div className={styles.cardLabel}>{cfg.label}</div>
+              <div className={styles.cardDesc}>{cfg.description}</div>
+              <div className={styles.cardStats}>
+                <div className={styles.stat}>
+                  <span className={styles.statLabel}>PLR</span>
+                  <div className={styles.statBar}>
+                    <div className={styles.statFill} style={{ width: `${(cfg.playerSpeed / 8) * 100}%` }} />
                   </div>
                 </div>
-                {selected === key && (
-                  <div className={styles.selectedBadge}>✓ WYBRANY</div>
-                )}
-              </button>
-            ))}
-          </div>
+                <div className={styles.stat}>
+                  <span className={styles.statLabel}>ENM</span>
+                  <div className={styles.statBar}>
+                    <div className={styles.statFill} style={{ width: `${(cfg.enemySpeed / 2.5) * 100}%` }} />
+                  </div>
+                </div>
+                <div className={styles.stat}>
+                  <span className={styles.statLabel}>FIRE</span>
+                  <div className={styles.statBar}>
+                    <div className={styles.statFill} style={{ width: `${(cfg.maxEnemyBullets / 5) * 100}%` }} />
+                  </div>
+                </div>
+              </div>
+              {selected === key && <div className={styles.selectedBadge}>◄ SELECTED</div>}
+            </button>
+          ))}
         </div>
 
-        {/* Przycisk startu */}
+        {/* Start */}
         <button
           id="start-game-btn"
           className={styles.startBtn}
-          style={{ '--btn-color': DIFFICULTY_CONFIG[selected].color }}
-          onClick={handleStart}
+          onClick={() => onStart(DIFFICULTY_CONFIG[selected])}
         >
-          <span className={styles.startBtnInner}>▶ ROZPOCZNIJ GRĘ</span>
+          <div className={styles.startBtnOuter}>
+            LAUNCH MISSION
+            <span className={styles.startBtnArrow}>▶</span>
+          </div>
         </button>
 
-        {/* Instrukcja */}
+        {/* Controls */}
         <div className={styles.controls}>
-          <div className={styles.controlItem}><kbd>← →</kbd> Ruch</div>
-          <div className={styles.controlItem}><kbd>SPACJA</kbd> Strzał</div>
-          <div className={styles.controlItem}><kbd>M</kbd> Wycisz</div>
+          <div className={styles.controlItem}><kbd>← →</kbd> MOVE</div>
+          <div className={styles.controlItem}><kbd>SPACE</kbd> FIRE</div>
+          <div className={styles.controlItem}><kbd>M</kbd> MUTE</div>
+          <div className={styles.controlItem}><kbd>ESC</kbd> MENU</div>
         </div>
 
-        <div className={styles.footer}>AIR INVADERS © 2025 · Inspirowane Space Invaders (1978)</div>
+        <div className={styles.footer}>
+          AIR INVADERS © 2025 &nbsp;·&nbsp; INSPIRED BY SPACE INVADERS (TAITO, 1978)
+        </div>
       </div>
     </div>
   );

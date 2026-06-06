@@ -3,102 +3,123 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 1rem;
-  background: rgba(2, 10, 26, 0.95);
-  border: 1px solid rgba(68, 136, 255, 0.25);
-  border-bottom: none;
-  font-family: 'Orbitron', monospace;
+  padding: 0.4rem 0.75rem;
+  background: rgba(0, 5, 2, 0.98);
+  border-bottom: 1px solid rgba(0, 255, 157, 0.2);
+  font-family: var(--font-mono);
   user-select: none;
+  /* Scanlines na HUD */
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent, transparent 2px,
+    rgba(0,0,0,0.25) 2px, rgba(0,0,0,0.25) 3px
+  );
 }
 
-.left,
-.center,
-.right {
+/* ─── Sekcje ─────────────────────────────────────── */
+.left, .center, .right {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-width: 120px;
+  align-items: flex-start;
+  min-width: 130px;
 }
 
-.scoreLabel,
-.livesLabel,
-.waveLabel {
-  font-size: 0.55rem;
-  letter-spacing: 0.3em;
-  color: rgba(136, 200, 255, 0.45);
-}
+.center { align-items: center; }
+.right  { align-items: flex-end; }
 
-.scoreValue {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #00ffcc;
-  text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
-  letter-spacing: 0.05em;
-  transition: color 0.2s;
-}
-
-.waveValue {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #88ccff;
-  letter-spacing: 0.05em;
-}
-
-.hearts {
-  display: flex;
-  gap: 0.35rem;
-  margin-top: 2px;
-}
-
-.heart {
-  transition: all 0.3s ease;
-}
-
-.heartAlive {
-  color: #ff4466;
-  filter: drop-shadow(0 0 4px #ff4466);
-}
-
-.heartDead {
-  color: rgba(100, 100, 120, 0.3);
-}
-
-.diffBadge {
-  font-size: 0.6rem;
-  letter-spacing: 0.15em;
-  border: 1px solid;
-  border-radius: 4px;
-  padding: 1px 6px;
-  margin-top: 3px;
-  font-weight: 700;
+/* ─── Etykiety ───────────────────────────────────── */
+.label {
+  font-size: 0.5rem;
+  letter-spacing: 0.35em;
+  color: rgba(0, 255, 157, 0.35);
   text-transform: uppercase;
 }
 
-.topButtons {
-  position: absolute;
-  top: 6px;
-  right: 8px;
+/* ─── Score ──────────────────────────────────────── */
+.scoreValue {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--amber);
+  text-shadow: 0 0 10px rgba(255, 183, 0, 0.6);
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* ─── Lives ──────────────────────────────────────── */
+.lives {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 1px;
+}
+
+.lifeIcon {
+  font-size: 0.7rem;
+  color: var(--red);
+  filter: drop-shadow(0 0 3px var(--red));
+  transition: all 0.3s;
+}
+
+.lifeIcon.dead {
+  color: rgba(255, 42, 42, 0.15);
+  filter: none;
+}
+
+/* ─── Wave ───────────────────────────────────────── */
+.waveValue {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* ─── Difficulty badge ───────────────────────────── */
+.diffBadge {
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+  border: 1px solid;
+  padding: 1px 5px;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+}
+
+/* ─── Przyciski ──────────────────────────────────── */
+.btns {
   display: flex;
   gap: 0.3rem;
+  align-items: center;
+  margin-left: 0.5rem;
 }
 
 .iconBtn {
-  background: rgba(68, 136, 255, 0.1);
-  border: 1px solid rgba(68, 136, 255, 0.2);
-  color: rgba(136, 200, 255, 0.7);
-  border-radius: 4px;
-  width: 26px;
-  height: 26px;
-  font-size: 0.75rem;
+  background: transparent;
+  border: 1px solid rgba(0, 255, 157, 0.15);
+  color: rgba(0, 255, 157, 0.4);
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  width: 24px;
+  height: 24px;
   cursor: pointer;
-  transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.15s;
   padding: 0;
 }
 
 .iconBtn:hover {
-  background: rgba(68, 136, 255, 0.25);
-  color: #88ccff;
+  border-color: var(--green-dim);
+  color: var(--green);
+  background: rgba(0, 255, 157, 0.05);
+}
+
+/* ─── Center info ────────────────────────────────── */
+.centerInfo {
+  font-size: 0.5rem;
+  color: rgba(0,255,157,0.25);
+  letter-spacing: 0.2em;
+  text-align: center;
+  margin-top: 1px;
 }

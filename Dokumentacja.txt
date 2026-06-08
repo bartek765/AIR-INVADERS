@@ -1,0 +1,64 @@
+SPRAWOZDANIE Z PROJEKTU: AIR-INVADERS
+
+1. Cel i założenia projektu
+Celem projektu było zaprojektowanie i zaimplementowanie interaktywnej aplikacji webowej w postaci gry zręcznościowej 2D, inspirowanej klasycznym tytułem "Space Invaders". 
+Głównym założeniem było połączenie nowoczesnych frameworków front-endowych (React) służących do zarządzania stanem aplikacji z niskopoziomowym, wysokowydajnym renderowaniem grafiki za pomocą HTML5 Canvas API. Projekt miał na celu również zaprezentowanie praktycznego użycia architektury opartej na obiektowym silniku gry, działającym niezależnie od warstwy interfejsu użytkownika (UI).
+
+2. Wymagania systemowe i projektowe
+
+2.1. Wymagania funkcjonalne
+- Gracz może poruszać się statkiem kosmicznym w osi poziomej za pomocą klawiatury.
+- Gracz może wystrzeliwać pociski w kierunku przeciwników, przy czym zaimplementowano ograniczenie częstotliwości strzałów (cooldown).
+- System generuje fale wrogów ułożonych w macierzy, którzy synchronicznie przemieszczają się i opadają w kierunku gracza.
+- Przeciwnicy posiadają prostą sztuczną inteligencję decydującą o losowym oddawaniu strzałów.
+- Aplikacja w czasie rzeczywistym zlicza punkty (zależne od typu zestrzelonego wroga) oraz śledzi liczbę pozostałych żyć.
+- Gra zawiera system zniszczalnych osłon (bunkrów) pochłaniających określoną liczbę trafień.
+- Użytkownik ma do wyboru kilka poziomów trudności determinujących prędkość gry i częstotliwość ataków.
+- Aplikacja posiada trzy odrębne widoki: Ekran Menu, Ekran Rozgrywki oraz Ekran Podsumowania (Game Over).
+
+2.2. Wymagania niefunkcjonalne
+- Aplikacja musi działać płynnie w środowisku przeglądarkowym, utrzymując optymalne odświeżanie na poziomie 60 klatek na sekundę (wykorzystanie requestAnimationFrame).
+- Interfejs użytkownika jest zbudowany w oparciu o bibliotekę React w wersji 19.
+- Dźwięk w grze jest generowany proceduralnie za pomocą Web Audio API (bez konieczności pobierania zewnętrznych plików .mp3/.wav), co optymalizuje wagę aplikacji.
+- Logika gry (silnik) musi być trwale oddzielona od warstwy interfejsu wizualnego (React), komunikując się z nim asynchronicznie za pomocą zdefiniowanych interfejsów (callbacków).
+
+3. Technologie i Architektura
+
+Projekt został zrealizowany przy użyciu nowoczesnych narzędzi, z wyraźnym podziałem architektonicznym:
+- React (v19) - Odpowiada za cykl życia aplikacji, routing pomiędzy głównymi widokami oraz zarządzanie interfejsem nakładkowym (HUD).
+- Vite - Szybki bundler i środowisko deweloperskie wspierające HMR (Hot Module Replacement).
+- HTML5 Canvas API - Główne narzędzie renderujące grafikę (obiekty 2D, animacje, pociski). Zapewnia wysoką wydajność działania bez obciążania drzewa DOM.
+- Web Audio API - Wykorzystywane do proceduralnej generacji efektów dźwiękowych oraz muzyki w tle w czasie rzeczywistym.
+- CSS Modules - System stylizacji gwarantujący lokalny zakres klas CSS, zapobiegający wyciekom stylów.
+
+Struktura katalogów (Architektura Aplikacji):
+/src
+ |-- components/     (Reużywalne komponenty React - np. nakładka HUD)
+ |-- screens/        (Główne widoki SPA: TitleScreen, GameScreen, GameOverScreen)
+ |-- game/           (Niezależna logika i silnik gry)
+ |   |-- audio/      (Syntezatory dźwięków i ładowarka audio)
+ |   |-- engine/     (Główna pętla GameEngine, fizyka, system detekcji kolizji obiektów AABB)
+ |   |-- entities/   (Klasy reprezentujące byty w grze wg. paradygmatu OOP - Player, Enemy, Shield)
+ |   |-- constants.js (Globalne stałe konfiguracyjne - parametry balansu gry)
+ |-- App.jsx         (Główny komponent zawiadujący stanem)
+ |-- main.jsx        (Punkt wejścia aplikacji)
+
+4. Mechanika Gry i Implementacja (Przepływ Danych)
+
+Cykl działania aplikacji (SPA) oparty jest na strukturze maszyny stanów:
+1. Ekran Tytułowy (Menu) - Użytkownik inicjuje grę i przekazuje obiekt konfiguracji poziomu trudności (Easy, Normal, Hard, Insane).
+2. Ekran Gry - Montuje element <canvas> oraz instancjonuje klasę silnika gry. Silnik przejmuje kontrolę nad zdarzeniami klawiatury i rozpoczyna pętlę renderowania. Nakładka z React aktualizuje się asynchronicznie tylko wtedy, gdy zmieni się wynik lub liczba żyć, minimalizując obciążenie algorytmów DOM.
+3. Ekran Game Over - Po przerwaniu pętli renderowania z powodu utraty żyć lub zwycięstwa, aplikacja przechodzi w stan podsumowania i zwalnia obiekty z pamięci (Garbage Collection).
+
+Najważniejsze rozwiązania inżynieryjne:
+- Detekcja Kolizji: Zastosowano wydajny matematyczny model kolizji AABB (Axis-Aligned Bounding Box), co zapewnia wystarczającą precyzję dla gier retro i gwarantuje minimalne obciążenie procesora.
+- Architektura Enkapsulacji i Separacja Koncernów (Separation of Concerns): Komponent React `GameScreen` nie analizuje logiki fizyki gry - implementacja zamknięta jest w pełni w klasie `GameEngine`. Silnik przekazuje do Reacta wyłącznie proste komunikaty aktualizujące stan, zachowując czystość architektury.
+
+5. Podsumowanie i Wnioski
+
+Realizacja projektu udowodniła, że spójne połączenie bibliotek zorientowanych na tworzenie interfejsów (jak React) z niskopoziomowym renderowaniem (Canvas 2D) wymaga starannego zaplanowania przepływu danych. Zastosowanie dedykowanego silnika (GameEngine) oraz wzorca architektonicznego izolującego logikę od widoku pozwoliło na bezproblemowe osiągnięcie zakładanej wydajności 60 FPS, niezbędnej do zachowania dynamiki gier zręcznościowych. 
+
+Wyeliminowanie klasycznych, zewnętrznych plików audio na rzecz syntezy dźwięku przez Web Audio API znacząco zoptymalizowało proces ładowania aplikacji i udowodniło efektywność generowania multimediów w locie po stronie klienta.
+
+Możliwości dalszego rozwoju (Future Work):
+W kolejnych etapach prac, aplikacja mogłaby zostać rozbudowana o system trwałych statystyk bazujący na Web Storage API (LocalStorage) lub o integrację z relacyjną bazą danych / usługą w chmurze (np. Firebase) w celu utworzenia asynchronicznej globalnej tabeli rekordów (Leaderboard). Potencjalnym i nowoczesnym kierunkiem rozwoju jest również dodanie responsywnego wsparcia dla sterowania dotykowego na urządzeniach mobilnych (Mobile First).

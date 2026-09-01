@@ -16,17 +16,17 @@ export default function TitleScreen({ onStart }) {
     canvas.height = canvas.offsetHeight;
     const ctx = canvas.getContext('2d');
 
-    // Gwiazdy z efektem phosphor (zielonkawe)
+    // Gwiazdy z efektem neonowym (fioletowo-niebieskie)
     const stars = Array.from({ length: 180 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       r: Math.random() * 1.2 + 0.2,
       speed: 0.1 + Math.random() * 0.3,
       brightness: Math.random(),
-      hue: 140 + Math.random() * 40, // zielonkawy odcień
+      hue: 260 + Math.random() * 60, // fioletowo-niebieski odcień
     }));
 
-    // Linie siatki (radar/grid look)
+    // Linie siatki (cyber-grid look)
     const gridCols = 20;
     const gridRows = 12;
 
@@ -35,11 +35,11 @@ export default function TitleScreen({ onStart }) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Tło
-      ctx.fillStyle = '#000507';
+      ctx.fillStyle = '#050008';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Siatka w tle
-      ctx.strokeStyle = 'rgba(0, 255, 157, 0.04)';
+      ctx.strokeStyle = 'rgba(200, 64, 255, 0.04)';
       ctx.lineWidth = 1;
       for (let c = 0; c <= gridCols; c++) {
         const x = (canvas.width / gridCols) * c;
@@ -60,11 +60,11 @@ export default function TitleScreen({ onStart }) {
       const horizY = canvas.height * 0.72;
       const grad = ctx.createLinearGradient(0, horizY - 30, 0, horizY + 30);
       grad.addColorStop(0, 'transparent');
-      grad.addColorStop(0.5, 'rgba(0, 255, 157, 0.08)');
+      grad.addColorStop(0.5, 'rgba(200, 64, 255, 0.08)');
       grad.addColorStop(1, 'transparent');
       ctx.fillStyle = grad;
       ctx.fillRect(0, horizY - 30, canvas.width, 60);
-      ctx.strokeStyle = 'rgba(0, 255, 157, 0.15)';
+      ctx.strokeStyle = 'rgba(200, 64, 255, 0.15)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, horizY);
@@ -99,16 +99,16 @@ export default function TitleScreen({ onStart }) {
       <div className={styles.content}>
         {/* Top bar */}
         <div className={styles.topBar}>
-          <span>SYS://AIR-INVADERS-v2.0</span>
+          <span>SYS://VOID-RAIDERS-v1.0</span>
           <span className={styles.topBarBlink}>█ READY</span>
           <span>MEM:OK &nbsp; GPU:ACTIVE</span>
         </div>
 
         {/* Logo */}
         <div className={styles.logoWrapper}>
-          <div className={styles.logoEyebrow}>★ INTERCEPT &amp; DESTROY ★</div>
-          <h1 className={styles.logo}>AIR INVADERS</h1>
-          <div className={styles.logoSub}>AERIAL COMBAT SIMULATION // VERSION 2.0</div>
+          <div className={styles.logoEyebrow}>★ INTERCEPT &amp; ANNIHILATE ★</div>
+          <h1 className={styles.logo}>VOID RAIDERS</h1>
+          <div className={styles.logoSub}>ORBITAL DEFENSE PROTOCOL // VERSION 1.0</div>
         </div>
 
         {/* Divider */}
@@ -159,7 +159,7 @@ export default function TitleScreen({ onStart }) {
           onClick={() => onStart(DIFFICULTY_CONFIG[selected])}
         >
           <div className={styles.startBtnOuter}>
-            LAUNCH MISSION
+            DEPLOY RAIDER
             <span className={styles.startBtnArrow}>▶</span>
           </div>
         </button>
@@ -173,7 +173,7 @@ export default function TitleScreen({ onStart }) {
         </div>
 
         <div className={styles.footer}>
-          AIR INVADERS © 2025 &nbsp;·&nbsp; INSPIRED BY SPACE INVADERS (TAITO, 1978)
+          VOID RAIDERS © 2025 &nbsp;·&nbsp; INSPIRED BY SPACE INVADERS (TAITO, 1978)
         </div>
       </div>
     </div>

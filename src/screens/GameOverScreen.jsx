@@ -13,7 +13,7 @@ export default function GameOverScreen({ result, onRestart, onMenu }) {
     canvas.height = canvas.offsetHeight;
     const ctx = canvas.getContext('2d');
 
-    const color = victory ? '#00ff9d' : '#ff2a2a';
+    const color = victory ? '#c840ff' : '#ff2a6d';
     const particles = Array.from({ length: victory ? 60 : 40 }, () => ({
       x: canvas.width / 2 + (Math.random() - 0.5) * 200,
       y: canvas.height / 2 + (Math.random() - 0.5) * 100,
@@ -36,11 +36,11 @@ export default function GameOverScreen({ result, onRestart, onMenu }) {
     let frame = 0;
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#000507';
+      ctx.fillStyle = '#050008';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Grid
-      ctx.strokeStyle = `rgba(${victory ? '0,255,157' : '255,42,42'}, 0.03)`;
+      ctx.strokeStyle = `rgba(${victory ? '200,64,255' : '255,42,109'}, 0.03)`;
       ctx.lineWidth = 1;
       for (let c = 0; c <= 16; c++) {
         ctx.beginPath(); ctx.moveTo((canvas.width/16)*c, 0); ctx.lineTo((canvas.width/16)*c, canvas.height); ctx.stroke();
@@ -53,7 +53,7 @@ export default function GameOverScreen({ result, onRestart, onMenu }) {
       // Stars
       for (const s of stars) {
         ctx.globalAlpha = s.b * 0.5;
-        ctx.fillStyle = victory ? '#00ff9d' : '#ff6644';
+        ctx.fillStyle = victory ? '#c840ff' : '#ff6b88';
         ctx.fillRect(s.x, s.y, s.r, s.r);
       }
 
@@ -82,14 +82,14 @@ export default function GameOverScreen({ result, onRestart, onMenu }) {
       <div style={{ position:'relative', zIndex:2, display:'flex', flexDirection:'column', alignItems:'center', gap:'1.5rem' }}>
 
         <div className={`${styles.mainTitle} ${victory ? styles.victory : styles.defeat}`}>
-          {victory ? 'MISSION\nCOMPLETE' : 'GAME\nOVER'}
+          {victory ? 'RAID\nCOMPLETE' : 'VOID\nCONSUMED'}
         </div>
         <div className={victory ? styles.victoryLabel : styles.defeatLabel}>
-          {victory ? '// ALL TARGETS ELIMINATED //' : '// AIRCRAFT LOST //'}
+          {victory ? '// ALL HOSTILES NEUTRALIZED //' : '// RAIDER DESTROYED //'}
         </div>
 
         <div className={styles.statsPanel}>
-          <div className={styles.panelTitle}>── MISSION REPORT ──────────────</div>
+          <div className={styles.panelTitle}>── RAID REPORT ──────────────────</div>
           <div className={styles.statRow}>
             <span className={styles.statKey}>SCORE</span>
             <span className={`${styles.statValue} ${styles.statValueHighlight}`}>{score?.toLocaleString()}</span>
@@ -106,15 +106,15 @@ export default function GameOverScreen({ result, onRestart, onMenu }) {
 
         {victory && (
           <div className={styles.victoryMsg}>
-            &gt; HOSTILE FLEET NEUTRALIZED<br />
-            &gt; AIRSPACE SECURED<br />
-            &gt; RETURNING TO BASE...
+            &gt; HOSTILE FLEET OBLITERATED<br />
+            &gt; ORBITAL ZONE SECURED<br />
+            &gt; RETURNING TO STATION...
           </div>
         )}
 
         <div className={styles.buttons}>
           <button id="restart-btn" className={styles.primaryBtn} onClick={onRestart}>
-            ↺ RETRY MISSION
+            ↺ RETRY RAID
           </button>
           <button id="menu-btn" className={styles.secondaryBtn} onClick={onMenu}>
             ⌂ MAIN MENU

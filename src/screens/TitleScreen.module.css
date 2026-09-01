@@ -95,10 +95,10 @@
   letter-spacing: 0.06em;
   color: var(--green);
   text-shadow:
-    2px 2px 0 #003d25,
-    4px 4px 0 #002a1a,
-    0 0 20px rgba(0,255,157,0.6),
-    0 0 60px rgba(0,255,157,0.25);
+    2px 2px 0 #2a004d,
+    4px 4px 0 #1a0033,
+    0 0 20px rgba(200, 64, 255, 0.6),
+    0 0 60px rgba(200, 64, 255, 0.25);
   animation: logoIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both, logoGlow 3s ease-in-out 1s infinite alternate;
   position: relative;
 }
@@ -106,7 +106,7 @@
 /* Glitch effect */
 .logo::before,
 .logo::after {
-  content: 'AIR INVADERS';
+  content: 'VOID RAIDERS';
   position: absolute;
   inset: 0;
   font-family: var(--font-display);
@@ -149,8 +149,8 @@
 }
 
 @keyframes logoGlow {
-  from { text-shadow: 2px 2px 0 #003d25, 4px 4px 0 #002a1a, 0 0 20px rgba(0,255,157,0.6), 0 0 60px rgba(0,255,157,0.25); }
-  to   { text-shadow: 2px 2px 0 #003d25, 4px 4px 0 #002a1a, 0 0 30px rgba(0,255,157,0.9), 0 0 80px rgba(0,255,157,0.5), 0 0 120px rgba(0,255,157,0.2); }
+  from { text-shadow: 2px 2px 0 #2a004d, 4px 4px 0 #1a0033, 0 0 20px rgba(200, 64, 255, 0.6), 0 0 60px rgba(200, 64, 255, 0.25); }
+  to   { text-shadow: 2px 2px 0 #2a004d, 4px 4px 0 #1a0033, 0 0 30px rgba(200, 64, 255, 0.9), 0 0 80px rgba(200, 64, 255, 0.5), 0 0 120px rgba(200, 64, 255, 0.2); }
 }
 
 .logoSub {
@@ -199,7 +199,7 @@
 
 .diffCard {
   position: relative;
-  background: rgba(0, 15, 8, 0.9);
+  background: rgba(10, 0, 20, 0.9);
   border: 1px solid var(--dim);
   padding: 1rem 0.75rem;
   cursor: pointer;
@@ -213,12 +213,12 @@
 
 .diffCard:hover {
   border-color: var(--card-color);
-  background: rgba(0, 25, 12, 0.98);
+  background: rgba(15, 0, 30, 0.98);
 }
 
 .diffCard.selected {
   border-color: var(--card-color);
-  background: rgba(0, 20, 10, 0.98);
+  background: rgba(12, 0, 25, 0.98);
 }
 
 /* Corner decoration */
@@ -299,7 +299,7 @@
 .statBar {
   flex: 1;
   height: 3px;
-  background: rgba(0,255,157,0.1);
+  background: rgba(200, 64, 255, 0.1);
   position: relative;
 }
 
@@ -356,7 +356,7 @@
 }
 
 .startBtn:hover .startBtnOuter {
-  box-shadow: 0 0 30px rgba(0,255,157,0.5), 0 0 60px rgba(0,255,157,0.2);
+  box-shadow: 0 0 30px rgba(200, 64, 255, 0.5), 0 0 60px rgba(200, 64, 255, 0.2);
   transform: translateY(-1px);
 }
 
@@ -392,7 +392,7 @@
 }
 
 kbd {
-  background: rgba(0, 255, 157, 0.15);
+  background: rgba(200, 64, 255, 0.15);
   border: 1px solid var(--green-dim);
   color: var(--green);
   padding: 2px 8px;
@@ -403,7 +403,7 @@ kbd {
 /* ─── Footer ─────────────────────────────────────── */
 .footer {
   font-size: 0.75rem; /* Increased */
-  color: rgba(0,255,157,0.6); /* Brighter */
+  color: rgba(200, 64, 255, 0.6); /* Brighter */
   letter-spacing: 0.2em;
   font-family: var(--font-mono);
   text-align: center;

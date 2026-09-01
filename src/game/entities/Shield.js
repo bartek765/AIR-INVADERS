@@ -1,9 +1,9 @@
 import { SHIELD_BLOCK_SIZE, SHIELD_COLS, SHIELD_ROWS } from '../constants.js';
 
 /**
- * Shield – osłona gracza (bunkier w stylu Space Invaders).
- * Składa się z bloków 6x6 px, każdy z własnym HP.
- * Klasa ES6+.
+ * Shield – player barrier (Space Invaders-style bunker).
+ * Composed of 6x6 px blocks, each with its own HP.
+ * ES6+ class.
  */
 export class Shield {
   static BLOCK_SIZE = SHIELD_BLOCK_SIZE;
@@ -14,7 +14,7 @@ export class Shield {
   #y;
   #blocks = [];
 
-  // Maska kształtu chmurki/bunkra (1=blok, 0=pustka)
+  // Shape mask (1=block, 0=empty)
   static SHAPE = [
     [0, 0, 1, 1, 1, 1, 1, 0, 0],
     [0, 1, 1, 1, 1, 1, 1, 1, 0],
@@ -50,9 +50,9 @@ export class Shield {
   get blocks() { return this.#blocks; }
 
   /**
-   * Sprawdza kolizję pocisku z blokami osłony.
+   * Checks bullet collision with shield blocks.
    * @param {{bounds: {x,y,width,height}}} bullet
-   * @returns {boolean} true jeśli trafiono
+   * @returns {boolean} true if hit
    */
   checkBulletCollision(bullet) {
     const b = bullet.bounds;
@@ -73,14 +73,14 @@ export class Shield {
   }
 
   /**
-   * Sprawdza czy cała osłona jest zniszczona.
+   * Checks if entire shield is destroyed.
    */
   get isDestroyed() {
     return this.#blocks.every(b => !b.alive);
   }
 
   /**
-   * Rysuje osłonę.
+   * Renders the shield.
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {
@@ -88,9 +88,9 @@ export class Shield {
     for (const block of this.#blocks) {
       if (!block.alive) continue;
 
-      // Kolor zależny od HP (3=zielony, 2=żółty, 1=czerwony)
-      const colors = ['#ff4444', '#ffaa00', '#44ff88'];
-      const color = colors[block.hp - 1] || '#44ff88';
+      // Color based on HP (3=cyan, 2=purple, 1=pink)
+      const colors = ['#ff2a6d', '#c840ff', '#00e5ff'];
+      const color = colors[block.hp - 1] || '#00e5ff';
       const alpha = 0.5 + block.hp * 0.15;
 
       ctx.globalAlpha = alpha;

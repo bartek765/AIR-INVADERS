@@ -2,8 +2,8 @@ import { PLAYER_WIDTH, PLAYER_HEIGHT, CANVAS_WIDTH, PLAYER_SHOOT_COOLDOWN } from
 import { Bullet } from './Bullet.js';
 
 /**
- * Player – samolot gracza.
- * Klasa ES6+ z polami statycznymi i prywatnymi.
+ * Player – raider ship.
+ * ES6+ class with static and private fields.
  */
 export class Player {
   static WIDTH = PLAYER_WIDTH;
@@ -15,7 +15,7 @@ export class Player {
   #bulletSpeed;
   #shootCooldown = 0;
   #canvasWidth;
-  #blinkTimer = 0; // po trafieniu mruga
+  #blinkTimer = 0; // blink after hit
   #isInvincible = false;
 
   constructor(canvasWidth, canvasHeight, config) {
@@ -40,23 +40,23 @@ export class Player {
   }
 
   /**
-   * Aktywuje nietykalność po trafieniu.
+   * Activates invincibility after being hit.
    */
   hit() {
     this.#isInvincible = true;
-    this.#blinkTimer = 180; // ~3 sekundy przy 60fps
+    this.#blinkTimer = 180; // ~3 seconds at 60fps
     setTimeout(() => { this.#isInvincible = false; }, 3000);
   }
 
   get isInvincible() { return this.#isInvincible; }
 
   /**
-   * Aktualizuje pozycję i cooldown strzału.
+   * Updates position and shoot cooldown.
    * @param {InputHandler} input
    * @param {number} deltaTime
    */
   update(input, deltaTime) {
-    // Ruch lewo/prawo
+    // Move left/right
     if (input.isDown('ArrowLeft') || input.isDown('KeyA')) {
       this.#x = Math.max(0, this.#x - this.#speed);
     }
@@ -64,15 +64,15 @@ export class Player {
       this.#x = Math.min(this.#canvasWidth - Player.WIDTH, this.#x + this.#speed);
     }
 
-    // Cooldown strzelania
+    // Shoot cooldown
     if (this.#shootCooldown > 0) this.#shootCooldown -= deltaTime;
 
-    // Mruganie po trafieniu
+    // Blink after hit
     if (this.#blinkTimer > 0) this.#blinkTimer--;
   }
 
   /**
-   * Strzela pocisk jeśli cooldown minął.
+   * Fires a bullet if cooldown has elapsed.
    * @returns {Bullet|null}
    */
   shoot() {
@@ -87,13 +87,13 @@ export class Player {
   }
 
   /**
-   * Rysuje pixel-art myśliwiec gracza.
+   * Renders the player raider ship.
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {
     if (!this.active) return;
 
-    // Mruganie po trafieniu
+    // Blink after hit
     if (this.#blinkTimer > 0 && Math.floor(this.#blinkTimer / 5) % 2 === 0) return;
 
     const x = this.#x;
@@ -103,12 +103,12 @@ export class Player {
 
     ctx.save();
 
-    // Poświata silnika – phosphor green
-    ctx.shadowColor = '#00ff9d';
+    // Engine glow – neon purple
+    ctx.shadowColor = '#c840ff';
     ctx.shadowBlur = 18;
 
-    // Kadłub główny – phosphor green
-    ctx.fillStyle = '#00cc7a';
+    // Main hull – purple-violet
+    ctx.fillStyle = '#9a30cc';
     ctx.beginPath();
     ctx.moveTo(x + w / 2, y);
     ctx.lineTo(x + w - 4, y + h - 10);
@@ -121,42 +121,42 @@ export class Player {
     ctx.closePath();
     ctx.fill();
 
-    // Ciemniejszy detail kadłuba
-    ctx.fillStyle = '#008855';
+    // Darker hull detail
+    ctx.fillStyle = '#6b1f99';
     ctx.fillRect(x + w / 2 - 6, y + 10, 12, h - 20);
 
-    // Kokpit – jaśniejszy zielony
+    // Cockpit – bright cyan
     ctx.shadowBlur = 8;
-    ctx.shadowColor = '#aaffcc';
-    ctx.fillStyle = '#aaffcc';
+    ctx.shadowColor = '#00e5ff';
+    ctx.fillStyle = '#00e5ff';
     ctx.beginPath();
     ctx.ellipse(x + w / 2, y + 14, 6, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Akcenty skrzydeł
+    // Wing accents
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#006644';
+    ctx.fillStyle = '#551a80';
     ctx.fillRect(x + 6, y + h - 14, 16, 5);
     ctx.fillRect(x + w - 22, y + h - 14, 16, 5);
 
-    // Silniki – amber płomienie
+    // Engines – magenta/pink flames
     const flameH = 6 + Math.random() * 5;
-    ctx.fillStyle = '#ffb700';
-    ctx.shadowColor = '#ffb700';
+    ctx.fillStyle = '#ff00aa';
+    ctx.shadowColor = '#ff00aa';
     ctx.shadowBlur = 14;
     ctx.fillRect(x + 2, y + h, 8, flameH);
     ctx.fillRect(x + w - 10, y + h, 8, flameH);
 
-    // Biały rdzeń płomienia
+    // White flame core
     ctx.fillStyle = '#ffffff';
     ctx.shadowBlur = 4;
     ctx.fillRect(x + 4, y + h, 4, flameH * 0.5);
     ctx.fillRect(x + w - 8, y + h, 4, flameH * 0.5);
 
-    // Linia działa
+    // Gun barrel
     ctx.shadowBlur = 6;
-    ctx.shadowColor = '#00ff9d';
-    ctx.fillStyle = '#00ff9d';
+    ctx.shadowColor = '#c840ff';
+    ctx.fillStyle = '#c840ff';
     ctx.fillRect(x + w / 2 - 1, y, 3, 10);
 
     ctx.restore();

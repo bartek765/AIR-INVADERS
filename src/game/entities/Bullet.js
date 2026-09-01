@@ -1,8 +1,8 @@
 import { BULLET_WIDTH, BULLET_HEIGHT } from '../constants.js';
 
 /**
- * Bullet – pocisk (gracza lub wroga).
- * Klasa ES6+ z polami prywatnymi.
+ * Bullet – projectile (player or enemy).
+ * ES6+ class with private fields.
  */
 export class Bullet {
   static WIDTH = BULLET_WIDTH;
@@ -35,15 +35,15 @@ export class Bullet {
   }
 
   /**
-   * Aktualizuje pozycję pocisku.
-   * Pociski gracza lecą w górę (ujemny speed), wrogów w dół.
+   * Updates bullet position.
+   * Player bullets fly up (negative speed), enemy bullets fly down.
    */
   update() {
     this.#y += this.#speed;
   }
 
   /**
-   * Sprawdza czy pocisk opuścił pole gry.
+   * Checks if bullet is out of bounds.
    * @param {number} canvasHeight
    */
   isOutOfBounds(canvasHeight) {
@@ -51,23 +51,23 @@ export class Bullet {
   }
 
   /**
-   * Rysuje pocisk na canvasie.
+   * Renders the bullet on canvas.
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {
     if (!this.active) return;
 
     if (this.#owner === 'player') {
-      // Laser gracza – jasnoniebiesko-zielony z glow
+      // Player laser – purple-white with glow
       const gradient = ctx.createLinearGradient(
         this.#x, this.#y,
         this.#x, this.#y + Bullet.HEIGHT
       );
-      gradient.addColorStop(0, '#00ffff');
-      gradient.addColorStop(0.5, '#00ff88');
-      gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+      gradient.addColorStop(0, '#ffffff');
+      gradient.addColorStop(0.5, '#c840ff');
+      gradient.addColorStop(1, 'rgba(200, 64, 255, 0)');
 
-      ctx.shadowColor = '#00ffcc';
+      ctx.shadowColor = '#c840ff';
       ctx.shadowBlur = 10;
       ctx.fillStyle = gradient;
       ctx.beginPath();
@@ -75,16 +75,16 @@ export class Bullet {
       ctx.fill();
       ctx.shadowBlur = 0;
     } else {
-      // Pocisk wroga – czerwono-pomarańczowy
+      // Enemy bullet – yellow-green
       const gradient = ctx.createLinearGradient(
         this.#x, this.#y,
         this.#x, this.#y + Bullet.HEIGHT
       );
-      gradient.addColorStop(0, 'rgba(255, 60, 0, 0)');
-      gradient.addColorStop(0.5, '#ff4400');
-      gradient.addColorStop(1, '#ffcc00');
+      gradient.addColorStop(0, 'rgba(180, 255, 0, 0)');
+      gradient.addColorStop(0.5, '#aaff00');
+      gradient.addColorStop(1, '#ffee00');
 
-      ctx.shadowColor = '#ff4400';
+      ctx.shadowColor = '#aaff00';
       ctx.shadowBlur = 8;
       ctx.fillStyle = gradient;
       ctx.beginPath();

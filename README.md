@@ -1,92 +1,78 @@
-# React + Vite
+# VOID RAIDERS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Kosmiczna gra arcade zbudowana w React + Canvas, inspirowana klasykiem „Space Invaders". Steruj statkiem raiderskim, eliminuj fale wrogich jednostek i broń orbitalnej strefy obronnej.
 
-Currently, two official plugins are available:
+## Stos technologiczny
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Technologia | Zastosowanie |
+|---|---|
+| **React 19** | Zarządzanie widokami (SPA), przejścia między ekranami, nakładka HUD |
+| **Vite** | Bundler i serwer deweloperski z natychmiastowym odświeżaniem (HMR) |
+| **HTML5 Canvas API** | Renderowanie grafiki 2D w czasie rzeczywistym (statki, pociski, efekty) |
+| **Web Audio API** | Proceduralna synteza efektów dźwiękowych i muzyki chiptune |
+| **CSS Modules** | Hermetyzacja stylów na poziomie komponentów |
 
-## React Compiler
+## Architektura projektu
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# AIR-INVADERS - Dokumentacja Projektowa
-
-## 1. Opis Projektu
-**AIR-INVADERS** to zręcznościowa gra przeglądarkowa inspirowana klasycznym tytułem "Space Invaders". Gracz steruje statkiem kosmicznym na dole ekranu, broniąc Ziemi przed nadciągającymi falami kosmitów. Projekt łączy nostalgiczną mechanikę gier arcade z nowoczesnym podejściem do budowy aplikacji webowych. Gra oferuje dynamiczną rozgrywkę z rosnącym poziomem trudności, system destrukcyjnych osłon, proceduralnie generowany dźwięk oraz oprawę graficzną w stylu retro.
-
-## 2. Technologie i Architektura
-
-Projekt został zrealizowany przy użyciu nowoczesnych narzędzi, z wyraźnym architektonicznym podziałem na warstwę interfejsu (UI) opartą na bibliotece React oraz wydajny silnik gry wykorzystujący natywne API przeglądarki.
-
-### Główny stos technologiczny:
-*   **React (v19)** - Odpowiada za cykl życia aplikacji, routing pomiędzy głównymi widokami (Menu, Rozgrywka, Ekran Końcowy) oraz zarządzanie stanem UI i interfejsem nakładkowym (HUD).
-*   **Vite** - Błyskawiczny bundler i środowisko deweloperskie zapewniające szybkie przeładowywanie modułów (HMR).
-*   **HTML5 Canvas API** - Główne narzędzie renderujące grafikę (obiekty 2D, animacje, pociski). Zapewnia wysoką wydajność działania niezbędną dla logiki gier arcade bez obciążania drzewa DOM.
-*   **Web Audio API** - Wykorzystywane do proceduralnej generacji efektów dźwiękowych (strzały, eksplozje) oraz chiptune'owej muzyki w tle w czasie rzeczywistym. Zdejmuje to konieczność pobierania zewnętrznych plików `.mp3` czy `.wav`.
-*   **CSS Modules** - System stylizacji gwarantujący lokalny zakres (scoping) klas CSS w komponentach Reacta.
-
-### Struktura katalogów:
 ```text
 /src
-├── components/     # Reużywalne komponenty React (np. nakładka HUD)
-├── screens/        # Główne widoki SPA: TitleScreen, GameScreen, GameOverScreen
-├── game/           # Niezależna logika i silnik gry
-│   ├── audio/      # Syntezatory dźwięków i ładowarka audio
-│   ├── engine/     # Główna pętla (GameEngine), fizyka, system detekcji kolizji
-│   ├── entities/   # Klasy OOP poszczególnych obiektów (Player, Enemy, Shield, itp.)
-│   └── constants.js # Globalne stałe, konfiguracja i parametry poziomów trudności
-├── App.jsx         # Główny komponent zawiadujący stanem i routingiem gry
-└── main.jsx        # Punkt wejścia aplikacji
+├── components/     # Elementy UI wielokrotnego użytku (HUD)
+├── screens/        # Widoki SPA: TitleScreen, GameScreen, GameOverScreen
+├── game/           # Autonomiczny silnik gry
+│   ├── audio/      # Syntezatory dźwięku i menadżer audio
+│   ├── engine/     # Pętla główna (GameEngine), fizyka, kolizje AABB
+│   ├── entities/   # Obiekty gry (Player, Enemy, Shield, Bullet, Explosion)
+│   └── constants.js # Parametry konfiguracyjne i presety trudności
+├── App.jsx         # Komponent nadrzędny – routing stanów
+└── main.jsx        # Punkt wejścia
 ```
 
-## 3. Mechanika Gry (Co i Jak)
+## Jak grać
 
-### Przepływ Aplikacji (User Flow)
-Aplikacja funkcjonuje jako SPA i płynnie przechodzi między trzema stanami:
-1.  **Ekran Tytułowy (Menu)** - Gracz wita się z grą i wybiera jeden z czterech poziomów trudności (*Easy*, *Normal*, *Hard*, *Insane*), który determinuje parametry fizyki.
-2.  **Ekran Gry** - Główna pętla renderowana w `<canvas>` pod spodem, z zamontowanym interfejsem w React (HUD wyświetlający w czasie rzeczywistym wynik, liczbę żyć oraz numer fali). Gra przechwytuje zdarzenia klawiatury.
-3.  **Ekran Game Over** - Po stracie żyć lub wygranej (przejściu wszystkich przygotowanych mechanik) wyświetla się podsumowanie. Z tego miejsca gracz może powtórzyć grę lub wrócić do menu.
+### Sterowanie
+| Klawisz | Akcja |
+|---|---|
+| `← →` lub `A/D` | Ruch statku w osi horyzontalnej |
+| `SPACE` | Strzał laserowy |
+| `M` | Wyciszenie / przywrócenie dźwięku |
+| `ESC` | Powrót do menu |
 
-### Szczegóły Rozgrywki
-*   **Sterowanie:** Gracz porusza się w osi poziomej za pomocą strzałek na klawiaturze (lub klawiszy A/D) i oddaje strzały klawiszem Spacji. Posiada zaimplementowany mechanizm *cooldown'u* dla strzałów. Klawiszem 'M' można wyciszyć grę.
-*   **Przeciwnicy (Invaders):** Ustawieni są w macierzy (domyślnie 4 rzędy na 10 kolumn). Poruszają się synchronicznie horyzontalnie, opadając niżej po odbiciu od krawędzi ekranu. Posiadają własne zachowania sztucznej inteligencji (strzelanie z określoną częstotliwością w stronę gracza). Poszczególne rzędy mają inną punktację.
-*   **System Osłon:** Nad graczem znajdują się 4 tarcze (bunkry) zbudowane z bloków, które ulegają destrukcji zarówno od strzałów kosmitów, jak i własnych. Gwarantują one tymczasową ochronę.
-*   **Fale:** Gra składa się z kolejnych fal (waves). Po oczyszczeniu planszy z przeciwników gra płynnie przechodzi do następnego poziomu z odświeżoną formacją wroga, bez przerywania rozgrywki.
-*   **Warunki Porażki:** Gra kończy się porażką w momencie, w którym gracz straci pulę dostępnych żyć (domyślnie 3) lub jakikolwiek kosmita zdoła zjechać na poziom rzędów obronnych (przekroczy dolną linię ekranu).
+### Zasady rozgrywki
+- **Formacja wrogów**: 4 rzędy × 10 kolumn – różne typy jednostek z różną punktacją
+- **Tarcze ochronne**: 4 bariery nad pozycją gracza, niszczone przez oba typy pocisków
+- **Fale**: Po oczyszczeniu ekranu z przeciwników, pojawia się kolejna fala o zwiększonej szybkości
+- **Porażka**: Utrata 3 żyć lub dotarcie wrogów do strefy obronnej
+- **Poziomy trudności**: Easy, Normal, Hard, Insane – wpływają na prędkości i częstotliwość ostrzału
 
-## 4. Konfiguracja i Uruchomienie
+## Uruchomienie
 
-Aby rozpocząć pracę z projektem na środowisku lokalnym, upewnij się, że masz zainstalowanego Node.js.
+### Wymagania
+- Node.js (zalecana wersja LTS)
 
-**1. Instalacja zależności:**
+### Instalacja i start
 ```bash
+# Pobranie zależności
 npm install
-```
 
-**2. Serwer Deweloperski (Development):**
-```bash
+# Uruchomienie serwera deweloperskiego
 npm run dev
 ```
-Otworzy to projekt zazwyczaj pod adresem `http://localhost:5173`. Uruchomiony zostaje serwer Vite z obsługą Hot Module Replacement.
+Aplikacja będzie dostępna pod adresem `http://localhost:5173`.
 
-**3. Budowa Wersji Produkcyjnej (Build):**
+### Budowanie wersji produkcyjnej
 ```bash
 npm run build
 ```
-Zoptymalizowana, zminifikowana i gotowa do publikacji paczka plików statycznych zostanie wygenerowana do katalogu `/dist`.
+Wynikowe pliki statyczne trafią do katalogu `/dist`.
 
-**4. Linter (Analiza Jakości Kodu):**
+### Analiza kodu
 ```bash
 npm run lint
 ```
-Uruchamia narzędzie ESLint do weryfikacji zgodności składni i stylu kodu.
 
-## 5. Dobre Praktyki w Projekcie
-*   **Pętla Gry (Game Loop):** Oparta o `requestAnimationFrame`, co zapewnia synchronizację klatek z odświeżaniem monitora użytkownika (płynne ~60 FPS).
-*   **Wydzielenie Stałych:** Podstawowe parametry balansu gry (szerokość ekranu, prędkości ruchu, opóźnienia, rozmiary boxów kolizyjnych) zgromadzone są w pliku `constants.js`. Ułatwia to szybkie testowanie i rebalansowanie tytułu przez Game Designera, bez konieczności ingerencji w twardy kod komponentów.
-*   **Separacja Koncernów:** Silnik zarządzający mechaniką nie wie o istnieniu Reacta – komunikacja obywa się poprzez dedykowane *callbacki* przekazywane przy inicjalizacji. Zwiększa to czytelność kodu i ułatwia testowanie logiki.
+## Dobre praktyki zastosowane w projekcie
+
+- **Pętla gry** oparta na `requestAnimationFrame` – synchronizacja z częstotliwością odświeżania monitora
+- **Centralizacja konfiguracji** – wszystkie parametry balansu zgromadzone w `constants.js`
+- **Izolacja silnika** – klasa `GameEngine` nie posiada zależności od Reacta; komunikacja przez callbacki
+- **Proceduralne audio** – efekty i muzyka generowane w locie, zero zewnętrznych plików dźwiękowych

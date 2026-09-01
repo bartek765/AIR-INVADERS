@@ -13,8 +13,8 @@ import { Shield } from '../entities/Shield.js';
 import { Explosion } from '../entities/Explosion.js';
 
 /**
- * GameEngine – główna pętla gry.
- * Zarządza stanem, aktualizacją i rysowaniem wszystkich obiektów.
+ * GameEngine – main game loop.
+ * Manages state, updates, and rendering of all game objects.
  */
 export class GameEngine {
   #canvas;
@@ -25,7 +25,7 @@ export class GameEngine {
   #animFrameId = null;
   #lastTime = 0;
 
-  // Encje
+  // Entities
   #player;
   #enemies = [];
   #playerBullets = [];
@@ -33,21 +33,21 @@ export class GameEngine {
   #shields = [];
   #explosions = [];
 
-  // Ruch floty
-  #fleetDir = 1; // 1=prawo, -1=lewo
+  // Fleet movement
+  #fleetDir = 1; // 1=right, -1=left
   #fleetSpeed;
   #fleetDropY = 0;
   #fleetMoveTimer = 0;
-  #fleetMoveInterval = 800; // ms między krokami
+  #fleetMoveInterval = 800; // ms between steps
 
-  // Strzelanie wrogów
+  // Enemy shooting
   #enemyShootTimer = 0;
 
-  // Tło (gwiazdy)
+  // Background (stars)
   #stars = [];
   #scrollOffset = 0;
 
-  // Stan gry
+  // Game state
   #score = 0;
   #lives = INITIAL_LIVES;
   #wave = 1;
@@ -56,7 +56,7 @@ export class GameEngine {
   #playerDead = false;
   #respawnTimer = 0;
 
-  // Callback do React
+  // Callbacks to React
   #onStateChange;
   #onGameOver;
 
@@ -76,17 +76,17 @@ export class GameEngine {
     this.#initPlayer();
   }
 
-  // ─── Inicjalizacja ─────────────────────────────────────────────────────────
+  // ─── Initialization ───────────────────────────────────────────────────────
 
   #initStars() {
     for (let i = 0; i < 140; i++) {
       this.#stars.push({
         x: Math.random() * CANVAS_WIDTH,
         y: Math.random() * CANVAS_HEIGHT,
-        size: Math.random() < 0.15 ? 2 : 1, // większość to 1px
+        size: Math.random() < 0.15 ? 2 : 1, // most are 1px
         speed: 0.15 + Math.random() * 0.5,
         brightness: Math.random(),
-        hue: 140 + Math.random() * 30, // phosphor green
+        hue: 260 + Math.random() * 60, // purple-blue spectrum
       });
     }
   }
@@ -139,7 +139,7 @@ export class GameEngine {
     this.#audioLoader?.stopMusic();
   }
 
-  // ─── Główna pętla ──────────────────────────────────────────────────────────
+  // ─── Main loop ─────────────────────────────────────────────────────────────
 
   #gameLoop(timestamp) {
     const deltaTime = Math.min(timestamp - this.#lastTime, 50);
@@ -204,7 +204,7 @@ export class GameEngine {
   #updateFleet(deltaTime) {
     this.#fleetMoveTimer += deltaTime;
     if (this.#fleetMoveTimer < this.#fleetMoveInterval) {
-      // Animacja wrogów
+      // Enemy animation
       for (const e of this.#enemies) if (e.active) e.update(deltaTime);
       return;
     }
@@ -216,7 +216,7 @@ export class GameEngine {
     const step = this.#fleetSpeed * 12;
     let needDrop = false;
 
-    // Sprawdź granice
+    // Check boundaries
     for (const e of activeEnemies) {
       if (
         (this.#fleetDir > 0 && e.x + Enemy.WIDTH + step > CANVAS_WIDTH - 10) ||
@@ -232,7 +232,7 @@ export class GameEngine {
       for (const e of activeEnemies) {
         e.move(0, 20);
       }
-      // Sprawdź czy wrogowie dotarli do linii gracza
+      // Check if enemies reached player line
       for (const e of activeEnemies) {
         if (e.y + Enemy.HEIGHT > CANVAS_HEIGHT - 100) {
           this.#triggerGameOver(false);
@@ -255,7 +255,7 @@ export class GameEngine {
     const activeEnemies = this.#enemies.filter(e => e.active);
     if (activeEnemies.length === 0) return;
 
-    // Wystrzel z dolnych wrogów per kolumna
+    // Fire from random enemies
     const bulletsToShoot = Math.min(this.#config.maxEnemyBullets, activeEnemies.length);
     const shooters = [...activeEnemies].sort(() => Math.random() - 0.5).slice(0, bulletsToShoot);
 
@@ -267,13 +267,13 @@ export class GameEngine {
   }
 
   #updateBullets() {
-    // Pociski gracza
+    // Player bullets
     this.#playerBullets = this.#playerBullets.filter(b => {
       b.update();
       return b.active && !b.isOutOfBounds(CANVAS_HEIGHT);
     });
 
-    // Pociski wrogów
+    // Enemy bullets
     this.#enemyBullets = this.#enemyBullets.filter(b => {
       b.update();
       return b.active && !b.isOutOfBounds(CANVAS_HEIGHT);
@@ -287,10 +287,10 @@ export class GameEngine {
     });
   }
 
-  // ─── Kolizje ───────────────────────────────────────────────────────────────
+  // ─── Collisions ───────────────────────────────────────────────────────────
 
   #checkCollisions() {
-    // Pociski gracza vs wrogowie
+    // Player bullets vs enemies
     for (const bullet of this.#playerBullets) {
       if (!bullet.active) continue;
       const hit = CollisionDetector.bulletVsTargets(bullet, this.#enemies.filter(e => e.active));
@@ -309,7 +309,7 @@ export class GameEngine {
         continue;
       }
 
-      // Pociski gracza vs osłony
+      // Player bullets vs shields
       for (const shield of this.#shields) {
         if (shield.checkBulletCollision(bullet)) {
           bullet.active = false;
@@ -319,7 +319,7 @@ export class GameEngine {
       }
     }
 
-    // Pociski wrogów vs gracz
+    // Enemy bullets vs player
     if (!this.#player.isInvincible) {
       for (const bullet of this.#enemyBullets) {
         if (!bullet.active) continue;
@@ -331,7 +331,7 @@ export class GameEngine {
       }
     }
 
-    // Pociski wrogów vs osłony
+    // Enemy bullets vs shields
     for (const bullet of this.#enemyBullets) {
       if (!bullet.active) continue;
       for (const shield of this.#shields) {
@@ -406,12 +406,12 @@ export class GameEngine {
   }
 
   #renderBackground(ctx) {
-    // Tło – terminal black-green
-    ctx.fillStyle = '#000507';
+    // Background – deep void purple-black
+    ctx.fillStyle = '#050008';
     ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-    // Subtelna siatka radaru
-    ctx.strokeStyle = 'rgba(0, 255, 157, 0.04)';
+    // Subtle cyber grid
+    ctx.strokeStyle = 'rgba(200, 64, 255, 0.04)';
     ctx.lineWidth = 1;
     const gridW = 40;
     for (let x = 0; x < CANVAS_WIDTH; x += gridW) {
@@ -421,7 +421,7 @@ export class GameEngine {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CANVAS_WIDTH, y); ctx.stroke();
     }
 
-    // Phosphor gwiazdy (kwadratowe piksele)
+    // Neon stars (square pixels)
     for (const star of this.#stars) {
       const flicker = 0.3 + Math.abs(Math.sin(Date.now() * 0.001 + star.x * 0.02)) * 0.7 * star.brightness;
       ctx.globalAlpha = flicker;
@@ -430,10 +430,10 @@ export class GameEngine {
     }
     ctx.globalAlpha = 1;
 
-    // Linia horyzontu – glow
+    // Horizon line – glow
     const gz = ctx.createLinearGradient(0, CANVAS_HEIGHT * 0.7 - 20, 0, CANVAS_HEIGHT * 0.7 + 20);
     gz.addColorStop(0, 'transparent');
-    gz.addColorStop(0.5, 'rgba(0, 255, 157, 0.06)');
+    gz.addColorStop(0.5, 'rgba(200, 64, 255, 0.06)');
     gz.addColorStop(1, 'transparent');
     ctx.fillStyle = gz;
     ctx.fillRect(0, CANVAS_HEIGHT * 0.7 - 20, CANVAS_WIDTH, 40);
@@ -452,11 +452,11 @@ export class GameEngine {
   }
 
   #renderGroundLine(ctx) {
-    // Linia ziemi – phosphor green
-    ctx.strokeStyle = 'rgba(0, 255, 157, 0.25)';
+    // Ground line – neon purple
+    ctx.strokeStyle = 'rgba(200, 64, 255, 0.25)';
     ctx.lineWidth = 1;
     ctx.setLineDash([6, 4]);
-    ctx.shadowColor = '#00ff9d';
+    ctx.shadowColor = '#c840ff';
     ctx.shadowBlur = 4;
     ctx.beginPath();
     ctx.moveTo(0, CANVAS_HEIGHT - 16);
@@ -465,13 +465,13 @@ export class GameEngine {
     ctx.setLineDash([]);
     ctx.shadowBlur = 0;
 
-    // Tekst statusu na dole
-    ctx.fillStyle = 'rgba(0, 255, 157, 0.2)';
+    // Status text at bottom
+    ctx.fillStyle = 'rgba(200, 64, 255, 0.2)';
     ctx.font = '9px "Share Tech Mono", monospace';
     ctx.fillText(`WAVE:${String(this.#wave).padStart(2,'0')}  TARGETS:${this.#enemies.filter(e=>e.active).length}  SYS:ACTIVE`, 8, CANVAS_HEIGHT - 4);
   }
 
-  // ─── Gettery stanu ─────────────────────────────────────────────────────────
+  // ─── State getters ─────────────────────────────────────────────────────────
 
   get score() { return this.#score; }
   get lives() { return this.#lives; }

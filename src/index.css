@@ -2,16 +2,16 @@
 
 /* ─── CSS Variables ─────────────────────────────── */
 :root {
-  --bg:          #000507;
-  --bg2:         #010d0f;
-  --green:       #00ff9d;
-  --green-dim:   #00cc7a;
-  --green-dark:  rgba(0, 255, 157, 0.08);
-  --amber:       #ffb700;
-  --red:         #ff2a2a;
+  --bg:          #050008;
+  --bg2:         #0a0014;
+  --green:       #c840ff;
+  --green-dim:   #9a30cc;
+  --green-dark:  rgba(200, 64, 255, 0.08);
+  --amber:       #00e5ff;
+  --red:         #ff2a6d;
   --cyan:        #00e5ff;
-  --white:       #e8ffe8;
-  --dim:         rgba(0, 255, 157, 0.35);
+  --white:       #f0e8ff;
+  --dim:         rgba(200, 64, 255, 0.35);
   --font-display: 'Bebas Neue', 'VT323', monospace;
   --font-mono:    'Share Tech Mono', 'Courier New', monospace;
   --font-body:    'Rajdhani', sans-serif;
@@ -67,7 +67,7 @@ html, body {
   background: radial-gradient(
     ellipse at center,
     transparent 55%,
-    rgba(0, 0, 0, 0.7) 100%
+    rgba(5, 0, 8, 0.7) 100%
   );
   pointer-events: none;
   z-index: 9998;
@@ -78,13 +78,13 @@ html, body {
   50% { opacity: 0.92; }
 }
 
-/* ─── Utility: phosphor glow text ────────────────── */
+/* ─── Utility: neon glow text ────────────────────── */
 .glow-green {
   color: var(--green);
   text-shadow:
     0 0 4px var(--green),
     0 0 12px var(--green),
-    0 0 30px rgba(0,255,157,0.4);
+    0 0 30px rgba(200, 64, 255, 0.4);
 }
 
 /* ─── Scrollbar ──────────────────────────────────── */

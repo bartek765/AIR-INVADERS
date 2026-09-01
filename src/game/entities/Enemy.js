@@ -2,20 +2,20 @@ import { ENEMY_WIDTH, ENEMY_HEIGHT, ENEMY_SCORE } from '../constants.js';
 import { Bullet } from './Bullet.js';
 
 /**
- * Enemy – samolot wroga.
- * Klasa ES6+ z polami statycznymi i prywatnymi.
+ * Enemy – hostile raider ship.
+ * ES6+ class with static and private fields.
  */
 export class Enemy {
   static WIDTH = ENEMY_WIDTH;
   static HEIGHT = ENEMY_HEIGHT;
 
-  // Typy wrogów per rząd (0=top, 3=bottom)
+  // Enemy types per row (0=top, 3=bottom)
   static TYPES = ['bomber', 'fighter', 'fighter', 'scout'];
   static COLORS = [
-    ['#ff4488', '#ff88cc'],  // bomber – różowy
-    ['#ff8800', '#ffcc44'],  // fighter – pomarańczowy
-    ['#ff8800', '#ffcc44'],  // fighter – pomarańczowy
-    ['#88ff44', '#ccff88'],  // scout – zielony
+    ['#ff2a6d', '#ff6b9d'],  // bomber – hot pink
+    ['#ffaa00', '#ffdd55'],  // fighter – gold
+    ['#ffaa00', '#ffdd55'],  // fighter – gold
+    ['#00e5ff', '#66f0ff'],  // scout – cyan
   ];
 
   #x;
@@ -52,7 +52,7 @@ export class Enemy {
   }
 
   /**
-   * Przesuwa wroga (wywoływane przez managera floty).
+   * Moves the enemy (called by fleet manager).
    */
   move(dx, dy) {
     this.#x += dx;
@@ -60,7 +60,7 @@ export class Enemy {
   }
 
   /**
-   * Aktualizuje animację.
+   * Updates animation.
    * @param {number} deltaTime ms
    */
   update(deltaTime) {
@@ -72,7 +72,7 @@ export class Enemy {
   }
 
   /**
-   * Strzela pocisk (wywoływane przez managera).
+   * Fires a bullet (called by fleet manager).
    * @param {number} bulletSpeed
    * @returns {Bullet}
    */
@@ -86,7 +86,7 @@ export class Enemy {
   }
 
   /**
-   * Rysuje pixel-art samolot wroga.
+   * Renders the enemy ship.
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {
@@ -97,7 +97,7 @@ export class Enemy {
     const w = Enemy.WIDTH;
     const h = Enemy.HEIGHT;
     const anim = this.#animFrame;
-    const [primary, secondary] = Enemy.COLORS[this.#row] || ['#ff4488', '#ff88cc'];
+    const [primary, secondary] = Enemy.COLORS[this.#row] || ['#ff2a6d', '#ff6b9d'];
 
     ctx.save();
     ctx.shadowColor = primary;
@@ -119,7 +119,7 @@ export class Enemy {
   }
 
   #renderBomber(ctx, x, y, w, h, primary, secondary, anim) {
-    // Szeroki bombowiec
+    // Wide bomber
     ctx.fillStyle = primary;
     ctx.beginPath();
     ctx.moveTo(x + w / 2, y + 4);
@@ -130,28 +130,28 @@ export class Enemy {
     ctx.closePath();
     ctx.fill();
 
-    // Skrzydła
+    // Wings
     ctx.fillStyle = secondary;
     const wingFlap = anim ? 3 : 0;
     ctx.fillRect(x, y + 10, 12, h - 16 - wingFlap);
     ctx.fillRect(x + w - 12, y + 10, 12, h - 16 - wingFlap);
 
-    // Silniki
-    ctx.fillStyle = '#ffaa00';
+    // Engines
+    ctx.fillStyle = '#ff6600';
     ctx.shadowBlur = 12;
     ctx.fillRect(x + 4, y + h - 6, 6, 4 + wingFlap);
     ctx.fillRect(x + w - 10, y + h - 6, 6, 4 + wingFlap);
 
-    // Kokpit
+    // Cockpit
     ctx.shadowBlur = 4;
-    ctx.fillStyle = '#ffccff';
+    ctx.fillStyle = '#ffccee';
     ctx.beginPath();
     ctx.ellipse(x + w / 2, y + 10, 5, 6, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
   #renderFighter(ctx, x, y, w, h, primary, secondary, anim) {
-    // Myśliwiec
+    // Fighter
     ctx.fillStyle = primary;
     ctx.beginPath();
     ctx.moveTo(x + w / 2, y + 2);
@@ -164,7 +164,7 @@ export class Enemy {
     ctx.closePath();
     ctx.fill();
 
-    // Skrzydła boczne
+    // Side wings
     const flap = anim ? 2 : 0;
     ctx.fillStyle = secondary;
     ctx.beginPath();
@@ -180,12 +180,12 @@ export class Enemy {
     ctx.closePath();
     ctx.fill();
 
-    // Silnik
-    ctx.fillStyle = '#ff8800';
+    // Engine
+    ctx.fillStyle = '#ffaa00';
     ctx.shadowBlur = 10;
     ctx.fillRect(x + w / 2 - 5, y + h, 10, 5 + flap);
 
-    // Kokpit
+    // Cockpit
     ctx.shadowBlur = 4;
     ctx.fillStyle = '#ffffcc';
     ctx.beginPath();
@@ -194,7 +194,7 @@ export class Enemy {
   }
 
   #renderScout(ctx, x, y, w, h, primary, secondary, anim) {
-    // Zwiadowca – mały i szybki
+    // Scout – small and fast
     ctx.fillStyle = primary;
     ctx.beginPath();
     ctx.moveTo(x + w / 2, y);
@@ -205,20 +205,20 @@ export class Enemy {
     ctx.closePath();
     ctx.fill();
 
-    // Skrzydła
+    // Wings
     const flap = anim ? 3 : -1;
     ctx.fillStyle = secondary;
     ctx.fillRect(x, y + h - 14, 10, 8 + flap);
     ctx.fillRect(x + w - 10, y + h - 14, 10, 8 + flap);
 
-    // Silnik
-    ctx.fillStyle = '#aaff44';
+    // Engine
+    ctx.fillStyle = '#00ccff';
     ctx.shadowBlur = 10;
     ctx.fillRect(x + w / 2 - 4, y + h, 8, 4 + Math.abs(flap));
 
-    // Kokpit
+    // Cockpit
     ctx.shadowBlur = 4;
-    ctx.fillStyle = '#ccffcc';
+    ctx.fillStyle = '#ccffff';
     ctx.beginPath();
     ctx.ellipse(x + w / 2, y + 10, 4, 6, 0, 0, Math.PI * 2);
     ctx.fill();

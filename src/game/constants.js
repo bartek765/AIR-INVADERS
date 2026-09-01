@@ -1,11 +1,11 @@
 /**
- * Stałe konfiguracyjne gry.
+ * Core game configuration constants.
  */
 export const CANVAS_WIDTH = 800;
 export const CANVAS_HEIGHT = 600;
 
 /**
- * Konfiguracja poziomów trudności.
+ * Difficulty presets.
  */
 export const DIFFICULTY_CONFIG = {
   easy: {
@@ -16,8 +16,8 @@ export const DIFFICULTY_CONFIG = {
     enemyBulletSpeed: 3,
     maxEnemyBullets: 1,
     shootInterval: 2500,
-    color: '#00ff88',
-    description: 'Powolni wrogowie, mało pocisków',
+    color: '#00e5ff',
+    description: 'Slow hostiles, minimal fire',
   },
   normal: {
     label: 'Normal',
@@ -27,8 +27,8 @@ export const DIFFICULTY_CONFIG = {
     enemyBulletSpeed: 4,
     maxEnemyBullets: 2,
     shootInterval: 1800,
-    color: '#4488ff',
-    description: 'Standardowa rozgrywka',
+    color: '#c840ff',
+    description: 'Standard engagement',
   },
   hard: {
     label: 'Hard',
@@ -38,8 +38,8 @@ export const DIFFICULTY_CONFIG = {
     enemyBulletSpeed: 5.5,
     maxEnemyBullets: 3,
     shootInterval: 1200,
-    color: '#ff8800',
-    description: 'Szybcy wrogowie, dużo pocisków',
+    color: '#ff6b00',
+    description: 'Fast targets, heavy barrage',
   },
   insane: {
     label: 'Insane',
@@ -50,12 +50,12 @@ export const DIFFICULTY_CONFIG = {
     maxEnemyBullets: 5,
     shootInterval: 700,
     color: '#ff0055',
-    description: 'Chaos i śmierć – tylko dla odważnych',
+    description: 'Total chaos – veterans only',
   },
 };
 
 /**
- * Układ wrogów (rzędy i kolumny).
+ * Enemy grid layout (rows and columns).
  */
 export const ENEMY_ROWS = 4;
 export const ENEMY_COLS = 10;
@@ -67,20 +67,20 @@ export const ENEMY_START_X = 60;
 export const ENEMY_START_Y = 70;
 
 /**
- * Parametry gracza.
+ * Player parameters.
  */
 export const PLAYER_WIDTH = 56;
 export const PLAYER_HEIGHT = 44;
-export const PLAYER_SHOOT_COOLDOWN = 200; // ms – nieograniczone pociski z cooldown
+export const PLAYER_SHOOT_COOLDOWN = 200; // ms – unlimited bullets with cooldown
 
 /**
- * Parametry pocisków.
+ * Bullet parameters.
  */
 export const BULLET_WIDTH = 4;
 export const BULLET_HEIGHT = 14;
 
 /**
- * Parametry osłon.
+ * Shield parameters.
  */
 export const SHIELD_BLOCK_SIZE = 6;
 export const SHIELD_COLS = 9;
@@ -89,12 +89,12 @@ export const NUM_SHIELDS = 4;
 export const SHIELD_Y = 460;
 
 /**
- * Ikony żyć.
+ * Lives & score.
  */
 export const INITIAL_LIVES = 3;
 export const INITIAL_SCORE = 0;
 
 /**
- * Punkty za typ wroga (rząd).
+ * Score per enemy type (row index).
  */
 export const ENEMY_SCORE = [30, 20, 20, 10];

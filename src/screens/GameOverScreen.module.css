@@ -38,17 +38,17 @@
 .victory {
   color: var(--green);
   text-shadow:
-    2px 2px 0 #003d25,
-    0 0 30px rgba(0, 255, 157, 0.8),
-    0 0 80px rgba(0, 255, 157, 0.3);
+    2px 2px 0 #2a004d,
+    0 0 30px rgba(200, 64, 255, 0.8),
+    0 0 80px rgba(200, 64, 255, 0.3);
 }
 
 .defeat {
   color: var(--red);
   text-shadow:
-    2px 2px 0 #3d0000,
-    0 0 30px rgba(255, 42, 42, 0.8),
-    0 0 80px rgba(255, 42, 42, 0.3);
+    2px 2px 0 #3d000e,
+    0 0 30px rgba(255, 42, 109, 0.8),
+    0 0 80px rgba(255, 42, 109, 0.3);
 }
 
 @keyframes titleIn {
@@ -70,7 +70,7 @@
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.5em;
-  color: rgba(255,42,42,0.6);
+  color: rgba(255,42,109,0.6);
   text-align: center;
   margin-top: 0.5rem;
   animation: titleIn 0.7s 0.1s both;
@@ -78,7 +78,7 @@
 
 /* ─── Stats panel ────────────────────────────────── */
 .statsPanel {
-  background: rgba(0, 10, 5, 0.95);
+  background: rgba(10, 0, 20, 0.95);
   border: 1px solid var(--dim);
   padding: 1.5rem 3rem;
   position: relative;
@@ -121,7 +121,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.35rem 0;
-  border-bottom: 1px dashed rgba(0,255,157,0.06);
+  border-bottom: 1px dashed rgba(200, 64, 255, 0.06);
 }
 
 .statRow:last-child { border-bottom: none; }
@@ -138,12 +138,12 @@
   font-size: 1.4rem;
   letter-spacing: 0.05em;
   color: var(--green);
-  text-shadow: 0 0 10px rgba(0,255,157,0.5);
+  text-shadow: 0 0 10px rgba(200, 64, 255, 0.5);
 }
 
 .statValueHighlight {
   color: var(--amber);
-  text-shadow: 0 0 10px rgba(255, 183, 0, 0.5);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
 }
 
 /* ─── Victory message ────────────────────────────── */
@@ -178,8 +178,8 @@
 }
 
 .primaryBtn:hover {
-  background: #00ffb3;
-  box-shadow: 0 0 30px rgba(0,255,157,0.5);
+  background: #d460ff;
+  box-shadow: 0 0 30px rgba(200, 64, 255, 0.5);
   transform: translateY(-1px);
 }
 
@@ -201,5 +201,5 @@
 .secondaryBtn:hover {
   border-color: var(--green-dim);
   color: var(--green);
-  background: rgba(0,255,157,0.05);
+  background: rgba(200, 64, 255, 0.05);
 }
